@@ -178,6 +178,10 @@ svg .st{stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoi
   background:var(--g1);border:1px solid rgba(255,95,95,.26);border-top:none;
   box-shadow:0 16px 44px rgba(0,0,0,.52);
   transition:top .26s cubic-bezier(.22,1,.36,1)}
+#indoorTip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 118px);z-index:36;display:none;align-items:center;gap:7px;padding:7px 15px;border-radius:999px;background:rgba(16,32,26,.78);border:1px solid rgba(96,222,168,.5);color:#8ff0c4;font-size:13px;letter-spacing:.5px;backdrop-filter:blur(6px);pointer-events:none}
+#indoorTip.on{display:flex}
+#indoorTip .iDot{width:7px;height:7px;border-radius:50%;background:#5cf0ad;box-shadow:0 0 8px #5cf0ad}
+
 #disasterWarning.show{top:0}
 #warnTitle{display:flex;align-items:center;justify-content:center;gap:8px;
   padding:7px 18px;font-size:10.5px;font-weight:800;letter-spacing:3px;
@@ -435,7 +439,7 @@ svg .st{stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoi
 /* ---- 面板：石板 + 左侧主色标条 ---- */
 #roundInfo{background:var(--g1);border:1px solid var(--line);border-left:3px solid var(--acc);
   box-shadow:var(--sh);border-radius:10px}
-.chip .k{color:var(--acc);letter-spacing:.13em;font-weight:800}
+.chip .k{color:var(--ink3);letter-spacing:.13em;font-weight:600}
 #timer{text-shadow:0 3px 0 rgba(0,0,0,.5),0 8px 20px rgba(0,0,0,.45)}
 #banner{text-shadow:0 4px 0 rgba(0,0,0,.4),0 12px 28px rgba(0,0,0,.5)}
 #survivors{background:var(--g1);border:1px solid var(--line);box-shadow:var(--sh);
@@ -708,6 +712,307 @@ body.is-start #mobile,body.is-start #disasterWarning{display:none!important}
   #toast{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}
 }
 
+
+/* ============================================================================
+   v14 皮肤：压掉霓虹/发光/渐变，改成扁平、细线、少圆角
+   只覆盖视觉属性，不动任何尺寸与布局
+   ============================================================================ */
+:root{
+  --acc:#d9a441;
+  --acc-d:#a8762a;
+  --ok:#6bbf7b;
+  --warn:#cf9450;
+  --bad:#c9543f;
+  --ink:#e8e5de;
+  --ink2:#a5a199;
+  --ink3:#757169;
+  --line:rgba(255,255,255,.13);
+  --line2:rgba(255,255,255,.2);
+  --g1:rgba(19,20,22,.92);
+  --g2:#151618;
+  --sh:0 1px 0 rgba(0,0,0,.55);
+  --sh-lg:0 2px 12px rgba(0,0,0,.5);
+}
+#phase{letter-spacing:.24em;color:var(--ink3);font-weight:600}
+#timer{font-weight:750;letter-spacing:-.5px;text-shadow:0 2px 8px rgba(0,0,0,.85)}
+#roundInfo,#survivors{border-radius:3px;background:var(--g1);border:1px solid var(--line);
+  box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.chip .k{letter-spacing:.08em;color:var(--ink3);font-weight:600;font-size:9px}
+#survivors h3{letter-spacing:.1em;font-weight:700;font-size:9px}
+#survivors h3:before{box-shadow:none;width:5px;height:5px;background:var(--acc)}
+#hpbar{height:7px;border-radius:2px;background:rgba(0,0,0,.6);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+#hpfill{border-radius:2px;background:#6bbf7b;box-shadow:none}
+#hpbar:after{background:repeating-linear-gradient(90deg,transparent 0 19.4%,rgba(0,0,0,.28) 19.4% 20%)}
+#hpfill.hurt{animation:hpBlink .3s steps(2) 3}
+#hpbar.hurt{animation:none;box-shadow:inset 0 0 0 1px rgba(201,84,63,.9)}
+
+.itemSlot{border-radius:4px;background:#17181a;border:1px solid var(--line);box-shadow:none}
+.itemSlot:before{color:var(--ink3);font-weight:700}
+.itemSlot.selected{border-color:var(--acc);transform:none;
+  box-shadow:inset 0 0 0 1px var(--acc)}
+.itemSlot .cdBadge{border-radius:4px;background:rgba(0,0,0,.72)}
+.itemTooltip{border-radius:3px;background:#101113;border:1px solid var(--line2);box-shadow:none}
+@media (pointer:coarse){
+  .itemSlot .itemName{border-radius:3px;background:rgba(12,13,15,.88);
+    border:1px solid var(--line);color:var(--ink);text-shadow:none;font-weight:600}
+  .itemSlot .itemName b{color:var(--acc);font-weight:700}
+  .itemSlot.selected .itemName{border-color:var(--acc);background:rgba(16,17,19,.94)}
+}
+
+#tipBox{border-radius:2px;border:1px solid var(--line);border-left:2px solid var(--acc);
+  background:rgba(15,16,18,.94);box-shadow:0 2px 10px rgba(0,0,0,.45)}
+#skipBtn,#elevatorBtn,#rotateGo{border-radius:3px;background:#1b1c1f;border:1px solid var(--line2);
+  box-shadow:0 1px 0 rgba(0,0,0,.6);font-weight:700;letter-spacing:.06em}
+#settingsBtn{border-radius:4px;background:#17181a;border:1px solid var(--line);box-shadow:none}
+#settingsBtn:active{transform:none;background:#222427}
+.skinBtn{border-radius:3px;background:#1b1c1f;border:1px solid var(--line2);color:var(--ink);
+  font-weight:600}
+.skinBtn:hover{border-color:var(--acc);color:#f0dcb0}
+
+#banner{letter-spacing:.22em;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+#center .big{letter-spacing:.12em;font-weight:800;text-shadow:0 2px 12px rgba(0,0,0,.9)}
+#center .sub{letter-spacing:.06em;color:var(--ink2)}
+
+#disasterWarning{border-radius:0 0 3px 3px;background:var(--g1);
+  border:1px solid rgba(201,84,63,.4);border-top:none;box-shadow:0 6px 20px rgba(0,0,0,.55)}
+#warnTitle{background:#a8382c;letter-spacing:.2em;font-weight:700;font-size:10px;
+  text-shadow:none}
+#warnTitle:before{width:5px;height:5px;background:#f3c9c1;box-shadow:none}
+#warnMsg{background:rgba(30,14,12,.55);color:#f0c9c2;font-weight:600}
+
+#indoorTip{border-radius:3px;background:rgba(13,22,18,.9);border:1px solid rgba(107,191,123,.45);
+  color:#9fd8ac;backdrop-filter:none;font-weight:600;letter-spacing:.04em}
+#indoorTip .iDot{background:#6bbf7b;box-shadow:none}
+
+.joy{background:rgba(16,17,19,.5);border:1px solid rgba(255,255,255,.16);box-shadow:none}
+.joy:after{border-color:rgba(255,255,255,.12)}
+.joy.active{transform:none;background:rgba(24,25,28,.6);box-shadow:none}
+.knob{background:#e8e5de;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.ab button{border-radius:50%}
+#btnJump{color:#141517;background:#e8e5de;border:1px solid rgba(255,255,255,.45);
+  box-shadow:0 2px 0 rgba(0,0,0,.55)}
+#btnJump:active{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,0)}
+#btnRun{color:var(--ink);background:rgba(22,23,26,.86);border:1px solid var(--line2);
+  box-shadow:0 2px 0 rgba(0,0,0,.55)}
+#btnRun.on{color:#f0dcb0;border-color:var(--acc);box-shadow:0 2px 0 rgba(0,0,0,.55),inset 0 0 0 1px var(--acc)}
+.lookGuide{background:rgba(255,255,255,.7);box-shadow:none}
+
+#start{background:radial-gradient(ellipse at 50% 40%,rgba(24,26,30,.72),rgba(8,9,10,.95))}
+#start h1{letter-spacing:.14em;font-weight:800;text-shadow:0 3px 14px rgba(0,0,0,.9)}
+#start .sub{letter-spacing:.08em;color:var(--ink2)}
+#start .sub:before,#start .sub:after{background:rgba(255,255,255,.18)}
+.sbtn{border-radius:4px;letter-spacing:.1em;font-weight:700;font-size:15px}
+.sbtn-solo{color:#1a1408;background:#d9a441;border:1px solid #e7c078;
+  box-shadow:0 2px 0 rgba(0,0,0,.55);text-shadow:none}
+.sbtn-solo:active{transform:translateY(2px);box-shadow:none}
+.sbtn-team{color:var(--ink);background:#1a1b1e;border:1px solid var(--line2);box-shadow:0 2px 0 rgba(0,0,0,.55)}
+.sbtn-team:active{transform:translateY(2px);background:#232427;box-shadow:none}
+
+#teamPanel .tpanel,#votePanel .vpanel,#scoreBoard,#resultCard,#settings .panel{border-radius:4px;
+  background:var(--g2);border:1px solid var(--line);box-shadow:var(--sh-lg)}
+#teamPanel h3,#votePanel h2,#scoreBoard h2,#settings h2{letter-spacing:.1em;font-weight:700}
+#teamCode{border-radius:3px;letter-spacing:.28em;background:rgba(217,164,65,.08);
+  border:1px solid rgba(217,164,65,.3);color:var(--acc);text-shadow:none}
+#teamPanel .tbtns button{border-radius:3px;background:#1b1c1f;border:1px solid var(--line2)}
+#teamPanel .tbtns .tstart{color:#1a1408;background:#d9a441;border-color:#e7c078;box-shadow:none}
+.voteCard{border-radius:3px;background:rgba(255,255,255,.03)}
+.voteCard:hover{background:rgba(255,255,255,.07)}
+.voteCard.voted{background:rgba(217,164,65,.12);border-color:var(--acc);box-shadow:none}
+.vbar{border-radius:0;background:var(--acc)}
+.sbRow{border-radius:3px;background:rgba(255,255,255,.04)}
+.sbRow.me{background:rgba(217,164,65,.1);border:1px solid rgba(217,164,65,.35)}
+.sbScore{color:#e4d5ae}
+#closeSb{border-radius:3px;background:#1b1c1f;border:1px solid var(--line2)}
+.rc-row{border-radius:3px;background:rgba(255,255,255,.04)}
+.rc-row.rc-me{background:rgba(217,164,65,.1);border:1px solid rgba(217,164,65,.32)}
+#resultCard .rc-title{letter-spacing:.16em;font-weight:800;text-shadow:none}
+.rc-status{border-radius:2px}
+.rc-alive{background:rgba(107,191,123,.16);color:#8fd39c}
+.rc-dead{background:rgba(201,84,63,.16);color:#e09585}
+.row select,.row button{border-radius:3px;border:1px solid var(--line2);border-bottom:2px solid #0a0b0c;
+  background:#1a1b1e}
+.row button:active{border-bottom-width:1px;background:#242528}
+.row input[type=range]{background:rgba(255,255,255,.14);border-radius:2px}
+.row input[type=range]::-webkit-slider-thumb{background:#d9a441;border:1px solid #efd3a0;
+  box-shadow:none;border-radius:2px;width:14px;height:18px}
+.row input[type=range]::-moz-range-thumb{background:#d9a441;border:1px solid #efd3a0;border-radius:2px}
+#settings h2:before{background:var(--acc);box-shadow:none;border-radius:0}
+.closeSet{border-radius:3px;background:#1b1c1f;border:1px solid var(--line2)}
+#loading:before{border-color:rgba(255,255,255,.14);border-top-color:var(--acc);box-shadow:none}
+#hint{color:#6f6b63}
+/* ---- v14 补充：标题字距收敛 ---- */
+#start h1{letter-spacing:.04em;font-weight:900}
+#banner{letter-spacing:.1em}
+#center .big{letter-spacing:.06em}
+#timer{letter-spacing:-1px}
+
+/* ---- v14 手机端：把「卡片堆叠」降级为「文字流」 ---- */
+@media (max-width:760px) and (pointer:coarse){
+  #hud:before{content:"";position:absolute;left:0;right:0;top:0;height:220px;
+    background:linear-gradient(180deg,rgba(6,8,10,.72),rgba(6,8,10,.34) 46%,rgba(6,8,10,0));
+    pointer-events:none;z-index:-1}
+  #hud:after{content:"";position:absolute;left:0;right:0;bottom:0;height:150px;
+    background:linear-gradient(0deg,rgba(6,8,10,.5),rgba(6,8,10,0));
+    pointer-events:none;z-index:-1}
+}
+
+@media (max-width:760px) and (pointer:coarse){
+  #roundInfo{background:none;border:none;box-shadow:none;height:auto;padding:0;
+    top:calc(env(safe-area-inset-top,0px) + 46px);
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.6);align-items:center}
+  .chip{padding:0 7px;gap:6px}
+  .chip .k{color:#9d998f;font-size:8.5px;letter-spacing:.08em;font-weight:600}
+  .chip b{font-size:11px;font-weight:700}
+  .chip:first-child{padding-left:0}
+  .chip + .chip:before{background:rgba(255,255,255,.2)}
+  #survivors{background:none;border:none;box-shadow:none;padding:0;max-width:150px;
+    top:calc(env(safe-area-inset-top,0px) + 74px);
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.6)}
+  #survivors h3{display:none}
+  #survivors div{font-size:10px;color:var(--ink2)}
+  #survivors .skinBtn{background:none;border:none;padding:0;margin-top:3px;
+    font-size:9.5px;color:var(--acc);font-weight:600}
+  #skipBtn{display:none!important}
+  #tipBox{left:50%;right:auto;transform:translateX(-50%);
+    max-width:calc(100% - 108px);width:auto;border-radius:3px;border-left-width:1px;
+    padding:6px 11px;font-size:10.5px;text-align:center;line-height:1.45}
+  .itemSlot .itemName{background:rgba(10,11,13,.8);border:none;border-radius:2px;
+    padding:2px 6px;font-size:9.5px;font-weight:600;color:var(--ink2);text-shadow:none}
+  .itemSlot .itemName b{color:var(--acc);font-weight:700}
+  .itemSlot.selected .itemName{background:rgba(10,11,13,.9);border:none;color:var(--ink)}
+  #settingsBtn{background:rgba(18,19,21,.7);border:1px solid rgba(255,255,255,.14);
+    border-bottom:1px solid rgba(255,255,255,.14);box-shadow:none}
+  #hpwrap{text-shadow:0 1px 4px rgba(0,0,0,.9)}
+  #hpbar{background:rgba(0,0,0,.62);border:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+  #hplabel{font-size:8px;opacity:.75}
+  .joy{background:rgba(14,15,17,.32);border:1px solid rgba(255,255,255,.14)}
+  #btnJump{background:#e8e5de;border-color:rgba(255,255,255,.4);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+  #btnRun{background:rgba(22,23,26,.72);border-color:rgba(255,255,255,.2);
+    box-shadow:0 3px 0 rgba(0,0,0,.45)}
+  #btnRun.on{color:#f0dcb0;border-color:var(--acc);box-shadow:0 3px 0 rgba(0,0,0,.45)}
+  #disasterWarning,#disasterWarning.show{border-radius:3px;background:rgba(20,10,9,.9);
+    border:1px solid rgba(201,84,63,.4);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  #warnTitle{font-size:9px;letter-spacing:.18em;padding:5px 12px}
+  #warnMsg{font-size:10.5px;padding:6px 12px 7px;font-weight:600}
+  .sbtn{border-radius:3px;letter-spacing:.08em}
+  #start .sub{font-size:9.5px;letter-spacing:.06em}
+  #start .note{color:var(--ink3);line-height:1.7}
+  #rotateTip .rt{font-size:9px;color:var(--ink2)}
+}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  #roundInfo{background:none;border:none;box-shadow:none;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+  #survivors{background:none;border:none;box-shadow:none;text-shadow:0 1px 4px rgba(0,0,0,.9)}
+  #survivors .skinBtn{background:none;border:none;padding:0;font-size:9px;color:var(--acc)}
+  #disasterWarning{background:rgba(20,10,9,.9);border:1px solid rgba(201,84,63,.4);
+    border-radius:0 0 3px 3px;box-shadow:0 6px 18px rgba(0,0,0,.5)}
+  .itemSlot .itemName{background:rgba(10,11,13,.8);border:none;border-radius:2px}
+  .sbtn{border-radius:3px}
+}
+
+/* ---- v14 警告条：去掉色块标题栏，改成红字 + 左侧细线 ---- */
+#disasterWarning{background:rgba(14,11,11,.88);border:1px solid rgba(201,84,63,.28);
+  border-top:none;border-radius:0 0 3px 3px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#warnTitle{display:flex;align-items:center;justify-content:flex-start;gap:7px;
+  background:transparent;color:#e68d7e;letter-spacing:.14em;font-weight:700;
+  padding:8px 16px 2px;text-shadow:none}
+#warnTitle:before{width:4px;height:4px;background:#d9604c;box-shadow:none;border-radius:1px}
+#warnMsg{background:transparent;color:#c9a49e;padding:3px 16px 10px;font-weight:500;
+  text-align:left;line-height:1.5}
+@media (max-width:760px) and (pointer:coarse){
+  #disasterWarning,#disasterWarning.show{left:12px;transform:none;width:auto;min-width:0;
+    max-width:calc(100% - 148px);top:calc(env(safe-area-inset-top,0px) + 216px);
+    border-radius:3px;border:1px solid rgba(201,84,63,.26);background:rgba(14,11,11,.86)}
+  #warnTitle{font-size:9.5px;padding:7px 14px 1px;letter-spacing:.16em}
+  #warnMsg{font-size:11px;padding:2px 14px 8px}
+}
+@media (orientation:landscape) and (max-height:520px) and (pointer:coarse){
+  /* 横屏：同样把卡片降级为文字流 */
+  #hud:before{content:"";position:absolute;left:0;right:0;top:0;height:96px;
+    background:linear-gradient(180deg,rgba(6,8,10,.66),rgba(6,8,10,0));
+    pointer-events:none;z-index:-1}
+  #roundInfo{background:none;border:none;box-shadow:none;height:auto;padding:0;
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.6)}
+  #roundInfo.push{top:calc(env(safe-area-inset-top,0px) + 6px)}
+  #survivors{background:none;border:none;box-shadow:none;padding:0;
+    text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.6)}
+  #survivors h3{display:none}
+  #survivors .skinBtn{background:none;border:none;padding:0;font-size:9px;color:var(--acc)}
+  #hpbar{background:rgba(0,0,0,.62);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+  #settingsBtn{background:rgba(18,19,21,.7);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+  #skipBtn{display:none!important}
+  .itemSlot .itemName{background:rgba(10,11,13,.8);border:none;border-radius:2px}
+  #top.push{top:calc(env(safe-area-inset-top,0px) + 50px)}
+  #disasterWarning{width:auto;min-width:260px;max-width:calc(100% - 420px);
+    border-radius:0 0 3px 3px;border:1px solid rgba(201,84,63,.26);border-top:none;
+    background:rgba(14,11,11,.86)}
+  #warnTitle{font-size:9px;padding:5px 12px 0}
+  #warnMsg{font-size:10px;padding:2px 12px 6px}
+}
+
+/* ---- v14 修：竖屏/横屏的警告条未触发时不该露出 ---- */
+#disasterWarning:not(.show){top:-140px!important;pointer-events:none;opacity:0}
+#disasterWarning{transition:top .28s cubic-bezier(.22,1,.36,1),opacity .2s}
+#disasterWarning.show{opacity:1}
+
+/* ---- v14 桌面：与手机统一为「文字流」，不再用卡片 ---- */
+#hud:before{content:"";position:absolute;left:0;right:0;top:0;height:150px;
+  background:linear-gradient(180deg,rgba(6,8,10,.5),rgba(6,8,10,0));
+  pointer-events:none;z-index:-1}
+#roundInfo{background:none;border:none;box-shadow:none;border-radius:0;padding:0;
+  height:auto;text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.55)}
+#roundInfo:before,#roundInfo:after{display:none}
+.chip b{color:var(--ink)}
+#survivors{background:none;border:none;box-shadow:none;border-radius:0;padding:0;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.55)}
+#survivors h3{color:var(--ink3);font-size:9px;letter-spacing:.14em;margin-bottom:3px}
+#survivors h3:before{width:4px;height:4px;border-radius:1px;background:var(--acc)}
+#survivors div{color:var(--ink2);font-size:11px}
+#survivors .skinBtn{background:none;border:none;padding:0;margin-top:4px;font-size:10px;
+  color:var(--acc);font-weight:600}
+#survivors .skinBtn:hover{color:#f0dcb0}
+#hpwrap{text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 10px rgba(0,0,0,.55)}
+#hpbar{background:rgba(0,0,0,.6);border:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+#hplabel{font-size:9px;color:var(--ink3);letter-spacing:.12em}
+#hpnum{font-weight:700}
+#settingsBtn{background:rgba(18,19,21,.72);border:1px solid rgba(255,255,255,.14);box-shadow:none}
+#settingsBtn:hover{background:rgba(30,32,36,.85);border-color:rgba(255,255,255,.24)}
+
+.chip .k{color:#a8a49c;font-weight:600}
+#roundInfo .chip b{color:#f1eee7}
+
+/* ---- v14 桌面端也统一成文字流 ---- */
+#hud:before{content:"";position:absolute;left:0;right:0;top:0;height:150px;
+  background:linear-gradient(180deg,rgba(6,8,10,.6),rgba(6,8,10,.24) 50%,rgba(6,8,10,0));
+  pointer-events:none;z-index:-1}
+#hud:after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;
+  background:linear-gradient(0deg,rgba(6,8,10,.55),rgba(6,8,10,0));
+  pointer-events:none;z-index:-1}
+#roundInfo{background:none;border:none;box-shadow:none;height:auto;padding:0;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.6)}
+#survivors{background:none;border:none;box-shadow:none;padding:0;
+  text-shadow:0 1px 3px rgba(0,0,0,.95),0 0 12px rgba(0,0,0,.6)}
+#survivors h3{color:var(--ink3)}
+#survivors h3:before{background:var(--acc)}
+#survivors .skinBtn{background:none;border:none;padding:2px 0;color:var(--acc);font-size:10px}
+#tipBox{border-left-width:2px}
+#hint{color:#6b6862;text-shadow:0 1px 3px rgba(0,0,0,.9)}
+
+/* ---- v14 开始界面：主按钮改米白纸感，去掉大块高饱和 ---- */
+.sbtn-solo{color:#15171a;background:#e7e3d9;border:1px solid #f3efe6;box-shadow:0 2px 0 rgba(0,0,0,.55)}
+.sbtn-solo:active{background:#d5d0c5;transform:translateY(2px);box-shadow:none}
+.sbtn-team{color:#e7e3d9;background:rgba(20,21,24,.72);border:1px solid rgba(255,255,255,.22)}
+#start h1{font-size:44px;letter-spacing:.02em}
+#start .sub{color:#9a968d}
+#start .note{color:#7d7972}
+.skinBtn{color:#c9c4b9}
+
+/* ---- v14 桌面跳过按钮降权 ---- */
+#skipBtn{font-size:11px;padding:5px 13px;border-radius:3px;background:rgba(20,21,24,.6);
+  border:1px solid rgba(255,255,255,.16);color:#a5a199;box-shadow:none;font-weight:600}
+#skipBtn:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+#skipBtn:active{transform:translate(-50%,1px)}
+
 </style>
 </head>
 <body>
@@ -738,10 +1043,11 @@ body.is-start #mobile,body.is-start #disasterWarning{display:none!important}
   </div>
 </div>
 
+<div id="indoorTip"><span class="iDot"></span>室内 · 安全</div>
 <div id="flash"></div>
 <div id="flashRed"></div>
 <div id="disasterWarning">
-  <div id="warnTitle">DISASTER WARNING</div>
+  <div id="warnTitle">灾害警报</div>
   <div id="warnMsg">灾害即将来临，立刻寻找掩护！</div>
 </div>
 
@@ -987,6 +1293,28 @@ function addC(cx,cy,cz,sx,sy,sz){
     minZ:cz-sz/2, maxZ:cz+sz/2
   });
 }
+
+/* ---------- 室内（避难所）：有墙有顶的空间，算“进屋了” ---------- */
+const SHELTERS = [];
+function addShelter(cx, cz, w, d, floorY, ceilY){
+  SHELTERS.push({
+    minX: cx - w/2, maxX: cx + w/2,
+    minZ: cz - d/2, maxZ: cz + d/2,
+    floorY: floorY, ceilY: ceilY
+  });
+}
+function currentShelter(px, py, pz){
+  const x = (px === undefined) ? player.pos.x : px;
+  const y = (py === undefined) ? player.pos.y : py;
+  const z = (pz === undefined) ? player.pos.z : pz;
+  for (let i = 0; i < SHELTERS.length; i++){
+    const s = SHELTERS[i];
+    if (x > s.minX && x < s.maxX && z > s.minZ && z < s.maxZ && y > s.floorY - 0.8 && y < s.ceilY) return s;
+  }
+  return null;
+}
+function isIndoor(px, py, pz){ return !!currentShelter(px, py, pz); }
+function clearShelters(){ SHELTERS.length = 0; }
 
 function box(w,h,d,color,x,y,z,collide){
   const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), mat(color));
@@ -1260,6 +1588,7 @@ function clearMapObjects(){
     if (obj.geometry) obj.geometry.dispose();
   }
   currentMapObjects = [];
+  clearShelters();
   // 兜底：任何带 mapObj 标记的顶层对象都摘掉（合并流程可能遗落某些组）
   const hasMap = (o) => {
     if (o.userData && o.userData.mapObj) return true;
@@ -1439,7 +1768,7 @@ function aWindow(x, y, z, w, h, ry, glass, frame, shutters){
 }
 
 // 门：门框 + 门扇 + 门把手 + 台阶
-function aDoor(x, y, z, w, h, ry, color, frame){
+function aDoor(x, y, z, w, h, ry, color, frame, open){
   const f = frame === undefined ? 0xece7dc : frame;
   const g = new THREE.Group();
   const put = (gw, gh, gd, col, gx, gy, gz) => {
@@ -1447,8 +1776,13 @@ function aDoor(x, y, z, w, h, ry, color, frame){
     m.position.set(gx, gy, gz); m.castShadow = true; m.receiveShadow = true; g.add(m);
   };
   put(w + 0.5, h + 0.32, 0.26, f, 0, h/2 + 0.1, 0);
-  put(w, h, 0.16, color, 0, h/2, 0.04);
-  put(0.07, h*0.5, 0.08, 0x2a2622, w*0.3, h*0.45, 0.14);
+  if (!open){
+    put(w, h, 0.16, color, 0, h/2, 0.04);
+    put(0.07, h*0.5, 0.08, 0x2a2622, w*0.3, h*0.45, 0.14);
+  } else {
+    // 门敞着：门扇贴在门洞一侧的墙上，门洞留空能走进去
+    put(w * 0.92, h, 0.1, color, w * 0.46 + 0.02, h/2, 0.02);
+  }
   put(w + 1.0, 0.2, 1.1, 0xbdb4a4, 0, -0.1, 0.45);
   g.position.set(x, y, z); g.rotation.y = ry || 0;
   scene.add(g); addMapObj(g);
@@ -1660,31 +1994,50 @@ function mapHouse(cx, cz, w, d, wallColor, roofColor, opt){
   const base = 0.34;                      // 地基高
   const trim = opt.trim === undefined ? 0xefe9dc : opt.trim;
   const eaveY = base + H;
+  const T = 0.3;                          // 墙厚（空腔房，墙是板不是块）
+  const hw = w/2, hd = d/2;
+  const doorW = opt.doorW || 1.9, doorH = opt.doorH || 2.5;
 
+  // 地基：实心，顶面就是室内地面
   aBox(w + 0.6, base, d + 0.6, opt.plinth || 0xa9a094, cx, base/2, cz);
-  aBox(w, H, d, wallColor, cx, base + H/2, cz);
+  // 室内地面（木地板色，压在地基顶）
+  aBox(w - T*2, 0.05, d - T*2, opt.floorColor || 0xa8987f, cx, base + 0.01, cz, {cast: false});
+
+  // ---- 四面外墙（中间是空的，能走进去）----
+  aBox(w, H, T, wallColor, cx, base + H/2, cz - hd + T/2);            // 后墙
+  aBox(T, H, d - T*2, wallColor, cx - hw + T/2, base + H/2, cz);      // 左墙
+  aBox(T, H, d - T*2, wallColor, cx + hw - T/2, base + H/2, cz);      // 右墙
+  const segW = (w - doorW)/2;                                          // 前墙：门洞两侧
+  aBox(segW, H, T, wallColor, cx - hw + segW/2, base + H/2, cz + hd - T/2);
+  aBox(segW, H, T, wallColor, cx + hw - segW/2, base + H/2, cz + hd - T/2);
+  aBox(doorW, Math.max(0.25, H - doorH), T, wallColor, cx, base + doorH + (H - doorH)/2, cz + hd - T/2);  // 门楣
+
+  // 角板 + 外圈勒脚（只在外皮，不横穿屋子）
   for (const [sx, sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]){
     aBox(0.44, H, 0.44, trim, cx + sx*(w/2), base + H/2, cz + sz*(d/2));
   }
-  aBox(w + 0.1, 0.26, d + 0.1, trim, cx, base + 0.16, cz);
+  aBox(w + 0.1, 0.26, 0.12, trim, cx, base + 0.13, cz - hd);
+  aBox(w + 0.1, 0.26, 0.12, trim, cx, base + 0.13, cz + hd);
+  aBox(0.12, 0.26, d + 0.1, trim, cx - hw, base + 0.13, cz);
+  aBox(0.12, 0.26, d + 0.1, trim, cx + hw, base + 0.13, cz);
+  // 檐口（顺带把天花板封住）
   aBox(w + 0.26, 0.3, d + 0.26, trim, cx, eaveY - 0.15, cz);
 
-  // 正面：门 + 两侧窗
-  const doorW = 1.9, doorH = 2.5;
-  aDoor(cx, base, cz + d/2 + 0.16, doorW, doorH, 0, opt.door || 0x7d4a24, trim);
+  // 正面：敞开的门洞 + 两侧窗
+  aDoor(cx, base, cz + hd + 0.16, doorW, doorH, 0, opt.door || 0x7d4a24, trim, true);
   if (w >= 8){
-    aWindow(cx - w*0.3, base + H*0.62, cz + d/2 + 0.16, 1.5, 1.6, 0, opt.glass, trim, opt.shutters);
-    aWindow(cx + w*0.3, base + H*0.62, cz + d/2 + 0.16, 1.5, 1.6, 0, opt.glass, trim, opt.shutters);
+    aWindow(cx - w*0.3, base + H*0.62, cz + hd + 0.16, 1.5, 1.6, 0, opt.glass, trim, opt.shutters);
+    aWindow(cx + w*0.3, base + H*0.62, cz + hd + 0.16, 1.5, 1.6, 0, opt.glass, trim, opt.shutters);
   } else {
-    aWindow(cx + w*0.28, base + H*0.6, cz + d/2 + 0.16, 1.3, 1.5, 0, opt.glass, trim, opt.shutters);
+    aWindow(cx + w*0.28, base + H*0.6, cz + hd + 0.16, 1.3, 1.5, 0, opt.glass, trim, opt.shutters);
   }
   // 背面 + 侧面开窗
-  aWindow(cx - w*0.22, base + H*0.6, cz - d/2 - 0.16, 1.4, 1.5, Math.PI, opt.glass, trim);
-  aWindow(cx + w*0.22, base + H*0.6, cz - d/2 - 0.16, 1.4, 1.5, Math.PI, opt.glass, trim);
-  aWindow(cx - w/2 - 0.16, base + H*0.62, cz, 1.3, 1.5, -Math.PI/2, opt.glass, trim);
-  aWindow(cx + w/2 + 0.16, base + H*0.62, cz, 1.3, 1.5, Math.PI/2, opt.glass, trim);
+  aWindow(cx - w*0.22, base + H*0.6, cz - hd - 0.16, 1.4, 1.5, Math.PI, opt.glass, trim);
+  aWindow(cx + w*0.22, base + H*0.6, cz - hd - 0.16, 1.4, 1.5, Math.PI, opt.glass, trim);
+  aWindow(cx - hw - 0.16, base + H*0.62, cz, 1.3, 1.5, -Math.PI/2, opt.glass, trim);
+  aWindow(cx + hw + 0.16, base + H*0.62, cz, 1.3, 1.5, Math.PI/2, opt.glass, trim);
 
-  // 二层（可选）
+  // 二层（可选，实心：一层住户的天花板）
   if (opt.two){
     const H2 = 3.6;
     aBox(w - 0.2, H2, d - 0.2, wallColor, cx, eaveY + H2/2, cz);
@@ -1707,8 +2060,127 @@ function mapHouse(cx, cz, w, d, wallColor, roofColor, opt){
     aBox(1.0, 0.22, 1.0, 0x7d4736, chx, eaveY + (opt.rise||2.4)*0.55 + 2.3, chz);
   }
 
-  addC(cx, base + H/2, cz, w + 0.4, base + H, d + 0.4);
+  // 碰撞：只挡墙，门洞留空；天花板 + 屋脊给“头顶有遮盖”和站屋顶
+  addC(cx, base/2, cz, w + 0.6, base, d + 0.6);                       // 地基/室内地面
+  addC(cx, base/2, cz + hd + 0.7, doorW + 0.8, base, 1.4);            // 门口台阶
+  addC(cx, base + H/2, cz - hd + T/2, w, H, T);
+  addC(cx - hw + T/2, base + H/2, cz, T, H, d);
+  addC(cx + hw - T/2, base + H/2, cz, T, H, d);
+  addC(cx - hw + segW/2, base + H/2, cz + hd - T/2, segW, H, T);
+  addC(cx + hw - segW/2, base + H/2, cz + hd - T/2, segW, H, T);
+  aBoxColliderRoof(cx, cz, w, d, eaveY);
+
+  // ---- 室内陈设（别是个空盒子）----
+  const iw = w - T*2, id = d - T*2;
+  const rug = new THREE.Mesh(new THREE.BoxGeometry(Math.min(2.8, iw*0.55), 0.04, Math.min(2.2, id*0.5)), mat(opt.rug || 0xb0563f));
+  rug.position.set(cx, base + 0.06, cz - id*0.06);
+  rug.receiveShadow = true; scene.add(rug); addMapObj(rug);
+  // 后墙条桌
+  const tz = cz - hd + 0.75;
+  aBox(Math.min(2.4, iw*0.55), 0.12, 0.72, 0x8a6240, cx - iw*0.18, base + 0.86, tz, {cast: false});
+  for (const s of [-1, 1]) aBox(0.1, 0.78, 0.1, 0x6d4c31, cx - iw*0.18 + s*Math.min(1.0, iw*0.22), base + 0.43, tz);
+  addC(cx - iw*0.18, base + 0.82, tz, Math.min(2.4, iw*0.55), 0.16, 0.72);
+  // 靠边的箱子 / 木桶
+  aCrate(cx + iw*0.3, cz - id*0.28, 0.85, 0x8a6b3a, 0.35);
+  if (iw > 4.2) aBarrel(cx + iw*0.34, cz + id*0.16, 0x9a5a2a);
+
+  // 室内灯具：吸顶灯板 + 一盏暖光（低画质下只留灯板，省性能）
+  const lampY = eaveY - 0.42;
+  const plate = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.1, 1.5), matEm(0xfff2d2));
+  plate.position.set(cx, lampY, cz);
+  scene.add(plate); addMapObj(plate);
+  aBox(0.12, 0.3, 0.12, 0x6a6258, cx, lampY + 0.2, cz, {cast: false});
+  if (!(SETTINGS && SETTINGS.quality === 'low')){
+    const lamp = new THREE.PointLight(0xffe6b8, 1.35, Math.max(w, d) * 1.6, 1.7);
+    lamp.position.set(cx, lampY - 0.25, cz);
+    scene.add(lamp); addMapObj(lamp);
+  }
+
+  // 室内区域：进屋后算“避难”
+  addShelter(cx, cz, w - T*2, d - T*2, base, eaveY - 0.35);
+
   addFlammable(cx, cz, Math.max(w, d) * 0.55, 'house');
+}
+
+// 空心大盒子（厂房 / 控制楼）：四面墙 + 门洞 + 地板，人能走进去
+function hollowBlock(cx, cz, w, d, h, wallColor, o){
+  o = o || {};
+  const T = o.t || 0.42;
+  const base = o.base === undefined ? 0 : o.base;
+  const hw = w/2, hd = d/2;
+  const doorW = o.doorW || 3.2, doorH = o.doorH || 3.4;
+  const dx = o.doorX === undefined ? 0 : o.doorX;
+  const dz = (o.backDoor ? -1 : 1) * (hd - T/2);                        // 门所在墙面的 z
+  const bz = -dz;                                                       // 后墙 z
+  aBox(w, h, T, wallColor, cx, base + h/2, cz + bz);                    // 后墙
+  const segL = (dx - doorW/2) + hw, segR = hw - (dx + doorW/2);
+  if (segL > 0.06) aBox(segL, h, T, wallColor, cx - hw + segL/2, base + h/2, cz + dz);
+  if (segR > 0.06) aBox(segR, h, T, wallColor, cx + hw - segR/2, base + h/2, cz + dz);
+  aBox(doorW, Math.max(0.3, h - doorH), T, wallColor, cx + dx, base + doorH + (h - doorH)/2, cz + dz);
+  aBox(T, h, d - T*2, wallColor, cx - hw + T/2, base + h/2, cz);        // 侧墙
+  aBox(T, h, d - T*2, wallColor, cx + hw - T/2, base + h/2, cz);
+  const floorMat = new THREE.MeshLambertMaterial({ color: o.floorColor || 0x6f6a63 });
+  floorMat.emissive = new THREE.Color(o.floorColor || 0x6f6a63); floorMat.emissiveIntensity = 0.3;
+  aBox(w - T*2, 0.06, d - T*2, 0, cx, base + 0.03, cz, {mat: floorMat, cast: false});  // 室内地坪
+  // 内壁衬板（浅色，室内不闷）
+  const IC = o.innerColor === undefined ? 0xc0b9aa : o.innerColor;
+  if (IC !== null){
+    const ih = h - 0.16, iy = base + ih/2;
+    const innerMat = new THREE.MeshLambertMaterial({ color: IC });
+    innerMat.emissive = new THREE.Color(IC); innerMat.emissiveIntensity = 0.5;
+    aBox(w - T*2 - 0.04, ih, 0.05, 0, cx, iy, cz + bz - Math.sign(bz) * (T/2 - 0.03), {mat: innerMat, cast: false});
+    aBox(0.05, ih, d - T*2 - 0.04, 0, cx - hw + T + 0.03, iy, cz, {mat: innerMat, cast: false});
+    aBox(0.05, ih, d - T*2 - 0.04, 0, cx + hw - T - 0.03, iy, cz, {mat: innerMat, cast: false});
+    if (segL > 0.1) aBox(segL - 0.05, ih, 0.05, 0, cx - hw + segL/2, iy, cz + dz - Math.sign(dz) * (T/2 - 0.03), {mat: innerMat, cast: false});
+    if (segR > 0.1) aBox(segR - 0.05, ih, 0.05, 0, cx + hw - segR/2, iy, cz + dz - Math.sign(dz) * (T/2 - 0.03), {mat: innerMat, cast: false});
+  }
+  // 门洞台阶
+  addC(cx + dx, base/2, cz + Math.sign(dz) * (hd + 0.6), doorW + 0.5, Math.max(0.12, base), 1.2);
+  // 碰撞
+  addC(cx, base + h/2, cz + bz, w, h, T);
+  addC(cx - hw + T/2, base + h/2, cz, T, h, d);
+  addC(cx + hw - T/2, base + h/2, cz, T, h, d);
+  if (segL > 0.06) addC(cx - hw + segL/2, base + h/2, cz + dz, segL, h, T);
+  if (segR > 0.06) addC(cx + hw - segR/2, base + h/2, cz + dz, segR, h, T);
+  addC(cx, base + h - 0.14, cz, w - 0.2, 0.26, d - 0.2);                // 顶（遮头）
+  addC(cx, base + 0.02, cz, w, 0.06, d);                                // 地坪
+  // 天花板（浅色自发光，避免仰视一片黑）
+  const ceilMesh = new THREE.Mesh(new THREE.BoxGeometry(w - T*2, 0.12, d - T*2), matEm(o.ceilColor || 0xa39b8c));
+  ceilMesh.scale.set(1, 1, 1);
+  ceilMesh.position.set(cx, base + h - 0.85, cz);
+  ceilMesh.castShadow = false; ceilMesh.receiveShadow = true;
+  scene.add(ceilMesh); addMapObj(ceilMesh);
+  // 吸顶灯（大屋子两盏）
+  const lampY = base + h - 0.5;
+  const nL = w > 10 ? 2 : 1;
+  for (let li = 0; li < nL; li++){
+    const lx = nL === 1 ? cx : cx + (li ? 1 : -1) * w * 0.24;
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.1, 1.6), matEm(0xfff2d2));
+    plate.position.set(lx, lampY, cz); scene.add(plate); addMapObj(plate);
+    if (!(SETTINGS && SETTINGS.quality === 'low')){
+      const lamp = new THREE.PointLight(0xffe6b8, 2.6, Math.max(w, d) * 1.5, 1.25);
+      lamp.position.set(lx, lampY - 0.25, cz); scene.add(lamp); addMapObj(lamp);
+    }
+  }
+  addShelter(cx, cz, w - T*2, d - T*2, base, base + h - 0.4);
+}
+
+// 小避难棚（值班室 / 工具房）：一间能进人的小屋
+function aShed(cx, cz, w, d, h, wallColor, o){
+  o = o || {};
+  hollowBlock(cx, cz, w, d, h, wallColor, {
+    base: o.base === undefined ? 0.02 : o.base, t: 0.34,
+    doorW: 2.4, doorH: 2.6, doorX: o.doorX || 0, backDoor: !!o.backDoor,
+    floorColor: 0x8f887a, innerColor: 0xd8d1c0
+  });
+  aBox(w + 0.45, 0.2, d + 0.45, o.roofColor || 0x474d55, cx, h + 0.12, cz);   // 压顶
+  aBox(w + 0.25, 0.18, d + 0.25, o.trimColor || 0x5b636c, cx, h - 0.06, cz);  // 檐线
+  addC(cx, h + 0.12, cz, w + 0.5, 0.3, d + 0.5);
+}
+
+// 屋顶碰撞（薄板，别用 aBox，避免多一层可见几何）
+function aBoxColliderRoof(cx, cz, w, d, eaveY){
+  addC(cx, eaveY - 0.02, cz, Math.max(0.8, w - 0.2), 0.2, Math.max(0.8, d - 0.2));
 }
 
 /* ---------- 谷仓：红色外墙 + 白角板 + 双开大门 X 撑 + 干草门 + 折线顶 ---------- */
@@ -1970,7 +2442,7 @@ function buildDevastationStation(){
   mapBox(11, 0.11, 9, 0x5c4529, 12, 0.0, 9, false);
 
   // 主厂房：两层 + 锯齿采光顶
-  aBox(18, 8.4, 12, 0x66605b, -4, 4.5, -1);
+  hollowBlock(-4, -1, 18, 12, 8.4, 0x66605b, {base: 0.06, doorW: 4.2, doorH: 3.8, doorX: 5.0, floorColor: 0x8b8578});   // 主厂房：能走进去的车间
   for (const [sx, sz] of [[-1,-1],[1,-1],[-1,1],[1,1]]) aBox(0.5, 8.4, 0.5, 0x4d4844, -4 + sx*9, 4.5, -1 + sz*6);
   aBox(18.2, 0.3, 12.2, 0x4d4844, -4, 8.8, -1);
   for (let i = 0; i < 5; i++){
@@ -1981,13 +2453,19 @@ function buildDevastationStation(){
   for (let i = 0; i < 3; i++){
     aWindow(-10.5 + i*5.2, 5.6, 5.16, 2.2, 1.5, 0, 0x6f93a5, 0x4d4844);
   }
-  aBox(5.2, 6.0, 0.3, 0x3a3532, 4.6, 3.1, 5.1);
-  aBox(5.4, 0.3, 0.42, 0xd8a12a, 4.6, 6.15, 5.16);
+  aBox(0.5, 6.0, 0.42, 0x3a3532, 3.0, 3.1, 5.1);      // 门洞两侧的门柱
+  aBox(0.5, 6.0, 0.42, 0x3a3532, 7.1, 3.1, 5.1);
+  aBox(4.6, 0.34, 0.5, 0xd8a12a, 5.05, 6.1, 5.14);    // 门楣黄条
   // 二层小楼
   aBox(8.5, 5.2, 7.5, 0x6b6460, -11, 11.2, -1);
   aBox(8.8, 0.38, 7.8, 0x4d4844, -11, 13.9, -1);
   for (let i = 0; i < 3; i++) aWindow(-13.2 + i*2.4, 11.6, 2.8, 1.3, 1.1, 0, 0x5f8296, 0x4d4844);
-  addC(-4, 4.5, -1, 18, 8.8, 12);
+  // 车间内部：机床、料架、箱子
+  for (const [mx, mz, mw, md, mh, mc] of [[-9.5, -3.5, 1.6, 1.2, 1.1, 0x8a8577], [-9.5, -1.0, 1.6, 1.2, 1.1, 0x7d7869], [-2.0, -3.8, 2.2, 1.4, 1.3, 0x6f6a5e]]){
+    aBox(mw, mh, md, mc, mx, 0.06 + mh/2, mz); addC(mx, 0.06 + mh/2, mz, mw, mh, md);
+  }
+  aCrate(-6.5, 2.6, 1.0, 0x8a6b3a, 0.6);
+  aBarrel(-4.6, 3.0, 0x9a5a2a);
   addC(-11, 11.2, -1, 8.5, 5.3, 7.5);
 
   // 烟囱
@@ -2136,14 +2614,18 @@ function buildLaunchLand(){
   addC(gx, gh/2, gz, 3.4, gh, 3.4);
 
   // 控制中心
-  aBox(14, 6, 10, 0x33507a, -11, 3.4, 10);
+  hollowBlock(-11, 10, 14, 10, 6, 0x33507a, {base: 0.4, doorW: 3.6, doorH: 3.2, floorColor: 0x8a8578});   // 控制中心一层：可进入
   aBox(14.4, 0.4, 10.4, 0x24405f, -11, 6.6, 10);
   aBox(9, 5, 8, 0x3a5885, -11, 9.0, 10);
   aBox(9.3, 0.35, 8.3, 0x24405f, -11, 11.6, 10);
   for (let i = 0; i < 5; i++) aWindow(-16.2 + i*2.6, 4.4, 15.1, 1.7, 1.4, 0, 0x7fc4e8, 0x24405f);
   for (let i = 0; i < 3; i++) aWindow(-13.6 + i*2.6, 9.4, 14.1, 1.5, 1.3, 0, 0x7fc4e8, 0x24405f);
   aBox(0.16, 4.0, 0.16, 0xaab2bd, -13, 13.8, 10);
-  addC(-11, 3.4, 10, 14, 6.8, 10); addC(-11, 9, 10, 9, 5.2, 8);
+  addC(-11, 9, 10, 9, 5.2, 8);
+  // 控制室内：操作台、机柜
+  aBox(3.4, 1.0, 0.9, 0x2b3f5c, -13.4, 0.9, 6.6); addC(-13.4, 0.9, 6.6, 3.4, 1.0, 0.9);
+  aBox(3.0, 0.12, 0.7, 0x9fdcff, -13.4, 1.44, 6.6, {cast: false});
+  aBox(1.1, 2.1, 0.8, 0x263850, -6.4, 1.45, 6.6); addC(-6.4, 1.45, 6.6, 1.1, 2.1, 0.8);
 
   // 储罐
   const tank = (x, z, r) => {
@@ -2209,31 +2691,52 @@ function buildGlassOffice(){
   aCar(11.45, 16.8, 0, 0x2e6da4);
   aCar(14.95, 16.8, 0, 0xd9d5cc);
   // 门口岗亭
-  aBox(2.4, 2.6, 2.4, 0xe8e4d8, -2.2, 1.3, 19.4);
-  aBox(2.8, 0.24, 2.8, 0x39424c, -2.2, 2.72, 19.4);
+  aShed(-2.2, 19.4, 3.0, 2.8, 2.6, 0xe8e4d8, {roofColor: 0x39424c, trimColor: 0xcfc9ba});
   aBox(2.0, 0.9, 0.1, 0x6f93a5, -2.2, 1.75, 18.16, {cast: false});
   aBox(2.0, 0.9, 0.1, 0x6f93a5, -3.42, 1.75, 19.4, {ry: Math.PI/2, cast: false});
   aBox(2.7, 0.3, 3.3, 0xcfc9ba, -2.2, 0.15, 19.4, {cast: false});
   aBox(1.5, 0.16, 2.6, 0x39424c, -2.2, 2.95, 15.6, {rx: 0.22});
-  addC(-2.2, 1.3, 19.4, 2.4, 2.8, 2.4);
+
 
   // A 座主塔
   aTower(0, -5, 13, 11, 26, 0x46688c, 0x5b86a8, 0x33465a, {floorH: 3.4});
   aBox(7, 0.3, 4, 0x2b3a48, 0, 4.4, 2.4);
   for (const s of [-1, 1]) aBox(0.24, 4.4, 0.24, 0x2b3a48, s*3.2, 2.2, 4.2);
   aBox(7.2, 0.12, 4.2, 0x6fa8c8, 0, 4.56, 2.4, {cast: false});
+  addC(0, 4.4, 2.4, 7, 0.3, 4);                       // 门厅顶（可当遮蔽）
+  addShelter(0, 2.4, 6.6, 3.6, 0, 4.1);               // A 座入口雨棚下
   for (let i = 0; i < 3; i++) aBox(9 - i*0.6, 0.24, 1.0, 0x9aa2aa, 0, 0.12 + i*0.24, 5.2 + i*0.9);
 
   // B 座次塔
   aTower(15, -5, 10, 9, 17, 0x3b7d6c, 0x3f8a72, 0x2b4f45, {floorH: 3.2});
-  // C 座裙楼
-  aTower(-9, 10, 16, 8, 6, 0x4c5560, 0x5d6b78, 0x39424c, {floorH: 3.0});
+  // C 座裙楼：玻璃大堂，可进入
+  hollowBlock(-9, 10, 16, 8, 6, 0x4c5560, {base: 0.02, doorW: 4.2, doorH: 3.7, floorColor: 0x9c9585});
+  aBox(16.2, 0.3, 8.2, 0x39424c, -9, 3.0, 10);                 // 腰线
+  aBox(16.4, 0.26, 8.4, 0x333c46, -9, 6.0, 10);                // 檐口
+  for (let x = -16; x <= -2; x += 2) aBox(0.14, 6, 0.16, 0x39424c, x, 3.0, 14.08);   // 前立面竖梃
+  for (let z = 6; z <= 14; z += 2){ aBox(0.14, 6, 0.16, 0x39424c, -1.06, 3.0, z); aBox(0.14, 6, 0.16, 0x39424c, -16.94, 3.0, z); }
+  const gGlass = (gw, gh, gx, gy, gz, ry) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(gw, gh), matDS(0x5f8fae));
+    m.position.set(gx, gy, gz); m.rotation.y = ry || 0; scene.add(m); addMapObj(m);
+  };
+  gGlass(5.6, 5.4, -14.2, 3.0, 14.1, 0); gGlass(5.6, 5.4, -3.8, 3.0, 14.1, 0);        // 前脸门洞两侧
+  gGlass(15.6, 5.4, -9, 3.0, 5.94, Math.PI);                                          // 后墙
+  gGlass(7.6, 5.4, -1.02, 3.0, 10, Math.PI/2); gGlass(7.6, 5.4, -16.98, 3.0, 10, -Math.PI/2);
+  aBox(5.2, 0.26, 1.8, 0x39424c, -9, 4.0, 14.9);                // 入口雨棚
+  aBox(0.22, 4.0, 0.22, 0x39424c, -11.5, 2.0, 15.7); aBox(0.22, 4.0, 0.22, 0x39424c, -6.5, 2.0, 15.7);
+  aBox(5.0, 0.06, 2.0, 0x8a8478, -9, 0.06, 15.0, {cast: false}); // 门前地垫
+  // 大堂内：前台、沙发、柱
+  aBox(3.2, 1.1, 1.0, 0x7a6a54, -13.5, 0.6, 8.0); addC(-13.5, 0.6, 8.0, 3.2, 1.1, 1.0);
+  aBox(3.0, 0.1, 0.9, 0xc9b58e, -13.5, 1.18, 8.0, {cast: false});
+  aBox(2.2, 0.7, 0.9, 0x8a5f4a, -5.0, 0.4, 6.9); aBox(2.2, 0.5, 0.3, 0x8a5f4a, -5.0, 0.95, 6.6); addC(-5.0, 0.4, 6.9, 2.2, 0.9, 1.0);
+
   for (let i = 0; i < 4; i++) aPlanter(-14.5 + i*3.6, 10, 0.85, 0x4f9a3c);
 
   // 空中连廊
   aBox(6.5, 1.5, 3.0, 0x7fa8bd, 7.8, 16.2, -2.5);
   aBox(6.8, 0.18, 3.2, 0x54707f, 7.8, 17.05, -2.5, {cast: false});
 
+  // 广场避险小屋
   // 广场设施
   aBench(-5.5, 13.2, Math.PI); aBench(5.5, 13.2, Math.PI); aBench(-9.5, 3.2, Math.PI/2);
   aLamp(-6.5, 15.6, 0x39424c); aLamp(6.5, 15.6, 0x39424c);
@@ -2376,15 +2879,287 @@ let mergeGeos = null;
   } catch (e){ /* 合并失败就按原样渲染，功能不受影响 */ }
 })();
 
+/* ============================================================
+   结构破坏系统
+   把每栋建筑单独成簇、单独合并，灾害时可以整栋倒下 / 烧黑 / 冲走
+   ============================================================ */
+const STRUCTURES = [];
+const STRUCT_CHAR_MAT = new THREE.MeshLambertMaterial({ color: 0x241d19 });
+const STRUCT_DIM_MAT  = new THREE.MeshLambertMaterial({ color: 0x2f2a26 });
+
+function clusterStructures(){
+  STRUCTURES.length = 0;
+  const items = [];
+  const add = (c) => {
+    if (!c.isMesh || !c.geometry || c.isSkinnedMesh || !c.material) return;
+    if (c.userData.keep) return;
+    const bb = new THREE.Box3().setFromObject(c);
+    if (!isFinite(bb.min.x) || !isFinite(bb.max.y)) return;
+    const h = bb.max.y - bb.min.y;
+    if (!isFinite(h) || h <= 0.05) return;
+    items.push({ mesh: c, bb, h });
+  };
+  for (const o of currentMapObjects){
+    if (o.isGroup) o.children.forEach(add); else add(o);
+  }
+  if (items.length < 5) return;
+
+  let minY = Infinity;
+  for (const it of items) minY = Math.min(minY, it.bb.min.y);
+  const cut = minY + 1.1;
+  // 只把"立起来的构件"纳入聚类，地面 / 地砖 / 薄板归静态地形
+  const cands = items.filter(it => it.bb.max.y > cut);
+
+  const n = cands.length;
+  if (n < 5) return;
+  const par = new Int32Array(n);
+  for (let i = 0; i < n; i++) par[i] = i;
+  const find = (i) => { while (par[i] !== i){ par[i] = par[par[i]]; i = par[i]; } return i; };
+  const uni = (a, b) => { a = find(a); b = find(b); if (a !== b) par[b] = a; };
+
+  for (let i = 0; i < n; i++){
+    const A = cands[i].bb;
+    for (let j = i + 1; j < n; j++){
+      const B = cands[j].bb;
+      if (A.min.x - 0.35 > B.max.x || B.min.x - 0.35 > A.max.x) continue;
+      if (A.min.z - 0.35 > B.max.z || B.min.z - 0.35 > A.max.z) continue;
+      if (A.min.y - 1.2 > B.max.y || B.min.y - 1.2 > A.max.y) continue;
+      uni(i, j);
+    }
+  }
+
+  const groups = new Map();
+  for (let i = 0; i < n; i++){
+    const r = find(i);
+    if (!groups.has(r)) groups.set(r, []);
+    groups.get(r).push(cands[i]);
+  }
+
+  // 每簇再按 15 米网格切成若干"楼段"，避免一整条街区整体翻倒
+  const CELL = 15;
+  const parts = [];
+  for (const arr of groups.values()){
+    if (arr.length < 6) continue;
+    const bb = new THREE.Box3();
+    for (const it of arr) bb.union(it.bb);
+    const w = bb.max.x - bb.min.x, d = bb.max.z - bb.min.z, h = bb.max.y - bb.min.y;
+    if (h < 2.4) continue;
+    if (w * d < 24) continue;                   // 树、路灯、栏杆：不参与破坏
+    if (w * d > 2000) continue;
+    if (w <= CELL && d <= CELL){ parts.push(arr); continue; }
+    const cells = new Map();
+    for (const it of arr){
+      const cx = Math.floor((it.bb.min.x + it.bb.max.x) * 0.5 / CELL);
+      const cz = Math.floor((it.bb.min.z + it.bb.max.z) * 0.5 / CELL);
+      const k = cx + ',' + cz;
+      if (!cells.has(k)) cells.set(k, []);
+      cells.get(k).push(it);
+    }
+    for (const a of cells.values()) if (a.length >= 6) parts.push(a);
+  }
+
+  let sid = 0;
+  for (const arr of parts){
+    const bb = new THREE.Box3();
+    for (const it of arr) bb.union(it.bb);
+    const h = bb.max.y - bb.min.y;
+    if (h < 2.4) continue;
+    sid++;
+    const st = {
+      id: sid, box: bb.clone(),
+      pivot: new THREE.Vector3((bb.min.x + bb.max.x) / 2, bb.min.y, (bb.min.z + bb.max.z) / 2),
+      h, meshes: [], merged: [],
+      mode: 'idle', t: 0, dur: 1, axis: new THREE.Vector3(1, 0, 0),
+      dir: new THREE.Vector3(1, 0, 0), y0: bb.min.y, burned: false, dead: false
+    };
+    for (const it of arr){ it.mesh.userData._sid = sid; st.meshes.push(it.mesh); }
+    STRUCTURES.push(st);
+  }
+}
+
+function structureNearest(x, z, maxR){
+  let best = null, bd = maxR * maxR;
+  for (const st of STRUCTURES){
+    if (st.dead) continue;
+    const dx = st.pivot.x - x, dz = st.pivot.z - z;
+    const d2 = dx * dx + dz * dz;
+    if (d2 < bd){ bd = d2; best = st; }
+  }
+  return best;
+}
+
+function structureFallDir(st, awayX, awayZ){
+  const dx = st.pivot.x - awayX, dz = st.pivot.z - awayZ;
+  const len = Math.hypot(dx, dz);
+  if (len > 0.001) return new THREE.Vector3(dx / len, 0, dz / len);
+  const a = Math.random() * Math.PI * 2;
+  return new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+}
+
+function structureCollapse(st, awayX, awayZ, strength){
+  if (!st || st.mode !== 'idle' || !st.merged.length) return;
+  const dir = structureFallDir(st, awayX === undefined ? 0 : awayX, awayZ === undefined ? 0 : awayZ);
+  st.dir.copy(dir);
+  st.axis.set(dir.z, 0, -dir.x).normalize();
+  st.mode = 'collapse';
+  st.t = 0;
+  st.dur = 1.05 + Math.random() * 0.35 - (strength || 0) * 0.1;
+  if (st.dur < 0.6) st.dur = 0.6;
+  st.ang = 1.12 + Math.random() * 0.26;         // 塌 64°~79°，还看得出是楼
+  st.sink = st.h * (0.2 + Math.random() * 0.14);
+  try {
+    addFx(makeRing(st.pivot.x, st.pivot.z, st.h * 0.3, st.h * 0.9, 0xcbbfae), 0.9, 'expand', ringPool);
+  } catch (e) {}
+  // 扬起碎块
+  const b = st.box;
+  const cnt = 8 + Math.min(14, Math.round(st.h * 1.4));
+  for (let i = 0; i < cnt; i++){
+    const px = b.min.x + Math.random() * (b.max.x - b.min.x);
+    const pz = b.min.z + Math.random() * (b.max.z - b.min.z);
+    const py = b.min.y + Math.random() * st.h * 0.8;
+    spawnDebris(px, py, pz,
+      dir.x * rnd(1.5, 4.5) + rnd(-1.6, 1.6), rnd(2, 6), dir.z * rnd(1.5, 4.5) + rnd(-1.6, 1.6),
+      rnd(0.35, 0.9), 0x9a9188, 2.6);
+  }
+  playSfx('crash');
+}
+
+function structureBurn(st){
+  if (!st || st.burned || st.dead) return;
+  st.burned = true;
+  for (const m of st.merged){
+    if (!m.userData._origMat) m.userData._origMat = m.material;
+    const base = m.userData._origMat && m.userData._origMat.color ? m.userData._origMat.color : null;
+    const c = base ? base.clone().multiplyScalar(0.16) : new THREE.Color(0x241d19);
+    c.r = Math.min(1, c.r + 0.035); c.g = Math.min(1, c.g + 0.022); c.b = Math.min(1, c.b + 0.016);
+    m.material = new THREE.MeshLambertMaterial({ color: c });
+  }
+}
+
+function structureSweep(st, dirX, dirZ){
+  if (!st || st.mode !== 'idle' || !st.merged.length) return;
+  const len = Math.hypot(dirX, dirZ) || 1;
+  st.dir.set(dirX / len, 0, dirZ / len);
+  st.mode = 'sweep';
+  st.t = 0;
+  st.dur = 0.85 + Math.random() * 0.3;
+  st.axis.set(st.dir.z, 0, -st.dir.x).normalize();
+  const b = st.box;
+  for (let i = 0; i < 8; i++){
+    const px = b.min.x + Math.random() * (b.max.x - b.min.x);
+    const pz = b.min.z + Math.random() * (b.max.z - b.min.z);
+    spawnDebris(px, b.min.y + Math.random() * st.h, pz,
+      st.dir.x * rnd(3, 7), rnd(3, 7), st.dir.z * rnd(3, 7), rnd(0.4, 0.9), 0x8f8a82, 2.4);
+  }
+  playSfx('crash');
+}
+
+function structureRubble(st){
+  if (!st || st.rubble) return;
+  const b = st.box;
+  const w = Math.min(b.max.x - b.min.x, 20), d = Math.min(b.max.z - b.min.z, 20);
+  const n = 9;
+  const gs = [];
+  for (let i = 0; i < n; i++){
+    const bw = rnd(0.5, 1.7), bh = rnd(0.3, 0.95), bd = rnd(0.5, 1.7);
+    const g = new THREE.BoxGeometry(bw, bh, bd);
+    g.rotateY(Math.random() * 0.6);
+    const px = (Math.random() - 0.5) * w * 0.92;
+    const pz = (Math.random() - 0.5) * d * 0.92;
+    g.translate(px, bh * 0.5 - 0.06, pz);
+    gs.push(g);
+  }
+  let col = new THREE.Color(0x8d867e);
+  const m0 = st.merged[0];
+  if (m0 && m0.material && m0.material.color){
+    col = m0.material.color.clone().multiplyScalar(0.62);
+    col.lerp(new THREE.Color(0x8a837a), 0.4);
+  }
+  let mesh = null;
+  try {
+    if (mergeGeos){
+      const merged = mergeGeos(gs, false);
+      if (merged) mesh = new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ color: col }));
+    }
+  } catch (e){}
+  if (!mesh){
+    const g = new THREE.BoxGeometry(w * 0.8, 0.45, d * 0.8);
+    g.translate(0, 0.2, 0);
+    mesh = new THREE.Mesh(g, new THREE.MeshLambertMaterial({ color: col }));
+  }
+  mesh.position.set(st.pivot.x, st.pivot.y, st.pivot.z);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  scene.add(mesh); addMapObj(mesh);
+  st.rubble = mesh;
+}
+
+function updateStructures(dt){
+  for (const st of STRUCTURES){
+    if (st.mode === 'idle' || st.dead) continue;
+    st.t += dt;
+    const k = Math.min(1, st.t / st.dur);
+    if (st.mode === 'collapse'){
+      const e = 1 - Math.pow(1 - k, 2.2);
+      const ang = e * (st.ang || 1.2);
+      for (const m of st.merged){
+        m.quaternion.setFromAxisAngle(st.axis, ang);
+        m.position.y = st.pivot.y - (st.sink || st.h * 0.16) * e;
+      }
+      if (k >= 1){ st.mode = 'ruin'; structureRubble(st); }
+    } else if (st.mode === 'sweep'){
+      const e = k;
+      const dist = st.h * 1.2 + 4;
+      for (const m of st.merged){
+        m.position.x = st.pivot.x + st.dir.x * dist * e;
+        m.position.z = st.pivot.z + st.dir.z * dist * e;
+        m.position.y = st.pivot.y + Math.sin(e * Math.PI) * 1.1 - st.h * 0.3 * e;
+        m.quaternion.setFromAxisAngle(st.axis, -e * 2.4);
+      }
+      if (k >= 1){
+        for (const m of st.merged) m.visible = false;
+        st.mode = 'gone'; st.dead = true;
+      }
+    }
+  }
+}
+
+function resetStructures(){
+  for (const st of STRUCTURES){
+    if (!st.merged.length) continue;
+    for (const m of st.merged){
+      if (m.userData._origMat){ m.material = m.userData._origMat; }
+      m.position.set(st.pivot.x, st.pivot.y, st.pivot.z);
+      m.quaternion.identity();
+      m.visible = true;
+    }
+    st.mode = 'idle'; st.t = 0; st.burned = false; st.dead = false;
+  }
+}
+
+/* 灾害统一入口：把某个点周边的建筑按方式破坏 */
+function damageStructuresNear(x, z, r, mode, opt){
+  opt = opt || {};
+  for (const st of STRUCTURES){
+    if (st.dead || st.mode !== 'idle') continue;
+    const d = Math.hypot(st.pivot.x - x, st.pivot.z - z);
+    if (d > r) continue;
+    if (mode === 'collapse') structureCollapse(st, opt.fx === undefined ? x : opt.fx, opt.fz === undefined ? z : opt.fz);
+    else if (mode === 'burn') structureBurn(st);
+    else if (mode === 'sweep') structureSweep(st, opt.dx || 0, opt.dz || 1);
+  }
+}
+
 function finalizeMapStatic(){
   if (!mergeGeos) return;
   scene.updateMatrixWorld(true);
+  clusterStructures();
   const buckets = new Map(), keep = [], dead = [];
   const push = (o) => {
     if (o.isMesh && o.geometry && !o.isSkinnedMesh && o.material && !o.userData.keep){
-      const k = o.material.uuid;
-      if (!buckets.has(k)) buckets.set(k, { mat: o.material, list: [], shadow: false });
-      const bk = buckets.get(k);
+      const sid = o.userData._sid || 0;
+      const key = sid + '|' + o.material.uuid;
+      if (!buckets.has(key)) buckets.set(key, { mat: o.material, list: [], shadow: false, sid });
+      const bk = buckets.get(key);
       bk.list.push(o);
       if (o.castShadow) bk.shadow = true;
     } else keep.push(o);
@@ -2393,33 +3168,39 @@ function finalizeMapStatic(){
     if (o.isGroup) o.children.forEach(push); else push(o);
   }
   const result = [];
-  for (const {mat:mt, list, shadow} of buckets.values()){
-    if (list.length < 2){ result.push(list[0]); continue; }
+  for (const {mat:mt, list, shadow, sid} of buckets.values()){
+    const st = sid ? STRUCTURES[sid - 1] : null;
+    const pivot = st ? st.pivot : null;
+    if (list.length < 2 && !st){ result.push(list[0]); continue; }
     const geos = [];
     for (const o of list){
       try {
         const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry.clone();
         g.applyMatrix4(o.matrixWorld);
+        if (pivot) g.translate(-pivot.x, -pivot.y, -pivot.z);
         geos.push(g);
       } catch (e){ /* 跳过异常几何 */ }
     }
-    if (geos.length < 2){ result.push(list[0]); continue; }
+    if (geos.length < 1){ result.push(list[0]); continue; }
     let merged = null;
-    try { merged = mergeGeos(geos, false); } catch (e){ merged = null; }
+    if (geos.length === 1){ merged = geos[0]; }
+    else { try { merged = mergeGeos(geos, false); } catch (e){ merged = null; } }
     if (!merged){ geos.forEach(g => g.dispose()); result.push(list[0]); continue; }
-    geos.forEach(g => g.dispose());
+    if (geos.length > 1) geos.forEach(g => g.dispose());
     const mesh = new THREE.Mesh(merged, mt);
+    if (pivot) mesh.position.copy(pivot);
     mesh.castShadow = shadow; mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     mesh.userData.mapObj = true;
+    if (sid) mesh.userData._sid = sid;
     scene.add(mesh);
     result.push(mesh);
+    if (st) st.merged.push(mesh);
     dead.push(...list);
   }
-  // 原文对象从场景与列表里摘掉（几何共享，统一在这里释放）
   for (const o of dead){
     if (o.parent) o.parent.remove(o);
-    if (o.geometry) o.geometry.dispose();
+    if (o.geometry && !o.userData._keptGeo) o.geometry.dispose();
   }
   for (const o of currentMapObjects){
     if (o.isGroup){
@@ -2427,8 +3208,6 @@ function finalizeMapStatic(){
       if (!alive.length && o.parent) o.parent.remove(o);
     }
   }
-  // 修复：合并时未参与的整组/独立对象（keep）也必须留在清理清单里，
-  // 否则切图后它们会残留在场景中（上一张图的拖拉机/树会出现在下一张图上）
   currentMapObjects = result.filter(o => o && o.parent).concat(keep.filter(o => o && o.parent));
 }
 
@@ -2654,6 +3433,7 @@ const player = {
   animT: 0,
   hurtT: 0,
   graceT: 0,
+  airGrace: 0,
   group: buildHuman(0x3f6fd8, 0xe6b48c, 0x3a4258)
 };
 scene.add(player.group);
@@ -2732,25 +3512,71 @@ function updateDebris(dt){
 const npcs = [];
 const npcDeathParticles = [];
 
-/* 道具箱系统 */
+/* 道具：三种可辨识模型（草药束 / 苹果 / 气球） */
 const itemBoxes = [];
-const itemBoxGeo = new THREE.BoxGeometry(0.7, 0.7, 0.7);
+const ITEM_TINT = [0x7ef07a, 0xff6b5b, 0xff9ec4];
+
+function buildItemMesh(type){
+  const g = new THREE.Group();
+  if (type === 0){                        // 一捆草药
+    for (let i = 0; i < 9; i++){
+      const a = i * Math.PI * 2 / 9, h = 0.46 + (i % 3) * 0.1;
+      const lf = new THREE.Mesh(new THREE.BoxGeometry(0.075, h, 0.16), mat(i % 2 ? 0x7ed44f : 0x46a83c));
+      lf.position.set(Math.cos(a) * 0.08, h / 2 + 0.04, Math.sin(a) * 0.08);
+      lf.rotation.y = a; lf.rotation.z = Math.cos(a) * 0.42; lf.rotation.x = -Math.sin(a) * 0.42;
+      lf.castShadow = true; g.add(lf);
+    }
+    for (let i = 0; i < 3; i++){          // 顶上的小花
+      const a = i * 2.1;
+      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.052, 6, 5), mat(0xf2e06a));
+      fl.position.set(Math.cos(a) * 0.15, 0.56 + i * 0.05, Math.sin(a) * 0.15);
+      g.add(fl);
+    }
+    const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.15, 8), mat(0x8a6a3a));
+    tie.position.y = 0.1; tie.castShadow = true; g.add(tie);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.05, 8), mat(0xe0b455));
+    band.position.y = 0.1; g.add(band);
+  } else if (type === 1){                 // 苹果
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 12), mat(0xd2382c));
+    body.scale.set(1, 0.92, 1); body.position.y = 0.26; body.castShadow = true; g.add(body);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), mat2emP(0xff7a6a));
+    hl.position.set(-0.09, 0.35, 0.09); g.add(hl);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.14, 6), mat(0x6b4a2a));
+    stem.position.y = 0.5; g.add(stem);
+    const lf = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.02, 0.1), mat(0x4fa83a));
+    lf.position.set(0.1, 0.53, 0.02); lf.rotation.z = -0.4; g.add(lf);
+  } else {                                // 气球
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 12), mat(0xe8618d));
+    b.scale.set(1, 1.22, 1); b.position.y = 0.74; b.castShadow = true; g.add(b);
+    const knot = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.1, 7), mat(0xc7466f));
+    knot.position.y = 0.46; knot.rotation.x = Math.PI; g.add(knot);
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.42, 4), mat(0xe8e4d8));
+    line.position.y = 0.2; g.add(line);
+    const wt = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.1, 0.17), mat(0x7a6a58));
+    wt.position.y = 0.02; wt.castShadow = true; g.add(wt);
+  }
+  g.scale.setScalar(1.25);
+  return g;
+}
+function mat2emP(c){ return new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.55 }); }
 
 function spawnItemBox(x, z) {
-  const colors = [0xffd700, 0x44aaff, 0xff6666];
-  const color = colors[rndi(0, 2)];
-  const mat2 = new THREE.MeshLambertMaterial({ color });
-  const mesh = new THREE.Mesh(itemBoxGeo, mat2);
-  const y = supportHeight(x, z, 2) + 0.4;
-  mesh.position.set(x, y < 0 ? 0.4 : y, z);
-  mesh.castShadow = true;
-  scene.add(mesh);
   const type = rndi(0, 2);
-  itemBoxes.push({ mesh, x, y: mesh.position.y, z, type, rot: 0 });
+  const g = buildItemMesh(type);
+  const sy = supportHeight(x, z, 2);
+  const baseY = (sy < 0 ? 0 : sy);
+  g.position.set(x, baseY, z);
+  scene.add(g);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.38, 0.56, 26),
+    new THREE.MeshBasicMaterial({ color: ITEM_TINT[type], transparent: true, opacity: 0.62, side: THREE.DoubleSide, depthWrite: false }));
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(x, baseY + 0.035, z);
+  scene.add(ring);
+  itemBoxes.push({ mesh: g, ring, x, y: baseY, z, type, rot: Math.random() * 6 });
 }
 
 function clearItemBoxes() {
-  itemBoxes.forEach(b => scene.remove(b.mesh));
+  itemBoxes.forEach(b => { scene.remove(b.mesh); if (b.ring) scene.remove(b.ring); });
   itemBoxes.length = 0;
 }
 
@@ -2759,7 +3585,12 @@ function updateItemBoxes(dt) {
     const b = itemBoxes[i];
     b.rot += dt * 1.5;
     b.mesh.rotation.y = b.rot;
-    b.mesh.position.y = b.y + Math.sin(b.rot) * 0.12;
+    b.mesh.position.y = b.y + Math.sin(b.rot) * 0.1;
+    if (b.ring){
+      const k = 1 + Math.sin(b.rot * 2) * 0.09;
+      b.ring.scale.set(k, k, k);
+      b.ring.material.opacity = 0.45 + (Math.sin(b.rot * 2) + 1) * 0.13;
+    }
     if (!player.dead && Math.hypot(player.pos.x - b.x, player.pos.z - b.z) < 1.1) {
       if (itemCD[b.type] > 0) {
         itemCD[b.type] = 0;
@@ -2769,6 +3600,7 @@ function updateItemBoxes(dt) {
         ITEMS[b.type].effect();
       }
       scene.remove(b.mesh);
+      if (b.ring) scene.remove(b.ring);
       itemBoxes.splice(i, 1);
     }
   }
@@ -2855,6 +3687,25 @@ function supportHeight(x, z, curY){
   return best;
 }
 
+const STEP_MAX = 0.55;
+
+// 矮台阶自动上：脚下有 ≤STEP_MAX 的台面就抬上去（进屋门槛靠它）
+function stepUpAssist(){
+  if (!player.onGround) return;
+  const r = PLAYER_R, x = player.pos.x, z = player.pos.z, y = player.pos.y;
+  let best = -Infinity;
+  for (const c of colliders){
+    if (c.maxY <= y + 0.02 || c.maxY > y + STEP_MAX) continue;
+    if (x + r <= c.minX || x - r >= c.maxX) continue;
+    if (z + r <= c.minZ || z - r >= c.maxZ) continue;
+    if (c.maxY > best) best = c.maxY;
+  }
+  if (best > -Infinity){
+    player.pos.y = best;
+    if (player.vel.y < 0) player.vel.y = 0;
+  }
+}
+
 function resolveHorizontal(p, r){
   const pyMin = p.y + 0.08;
   const pyMax = p.y + PLAYER_H * 0.92;
@@ -2862,6 +3713,9 @@ function resolveHorizontal(p, r){
     if (pyMax <= c.minY || pyMin >= c.maxY) continue;
     if (p.x + r <= c.minX || p.x - r >= c.maxX) continue;
     if (p.z + r <= c.minZ || p.z - r >= c.maxZ) continue;
+    // 矮台阶（地基、门廊、路缘）不该把人挡死，交给 stepUpAssist 抬上去
+    const stepH = c.maxY - p.y;
+    if (stepH > 0.02 && stepH <= STEP_MAX && (c.maxY - c.minY) <= 1.1) continue;
     const dxa = (c.minX - r) - p.x;
     const dxb = (c.maxX + r) - p.x;
     const dza = (c.minZ - r) - p.z;
@@ -3331,6 +4185,18 @@ function tsunamiUpdate(s, dt){
     s.foam.position.set(0, waveTop - 0.55, along + 2.5 * sgn);
   }
 
+  // 浪推到哪，那一带的建筑就被冲垮
+  if (STRUCTURES.length){
+    const wx = s.dir[0] !== 0 ? along : 0;
+    const wz = s.dir[1] !== 0 ? along : 0;
+    for (const st of STRUCTURES){
+      if (st.dead || st.mode !== 'idle') continue;
+      const pos = s.dir[0] !== 0 ? st.pivot.x : st.pivot.z;
+      const rel = (pos - along) * sgn;
+      if (rel >= -4 && rel < 8) structureCollapse(st, wx, wz);
+    }
+  }
+
   // —— 判定 ——
   const proj = s.dir[0] !== 0 ? player.pos.x * s.dir[0] : player.pos.z * s.dir[1];
   const swept = proj < L + 2.5;          // 浪已经越过玩家
@@ -3473,6 +4339,7 @@ function fireUpdate(s, dt){
       const pick = candidates[rndi(0, Math.min(2, candidates.length-1))].f;
       pick._burning = true;
       s.pts.push(makeFirePoint(pick));
+      damageStructuresNear(pick.x, pick.z, 7.5, 'burn');
     }
   }
 
@@ -3534,6 +4401,12 @@ function tornadoInit(){
   return st;
 }
 function tornadoUpdate(s,dt){
+  s.tearT=(s.tearT||0)-dt;
+  if(s.tearT<=0&&STRUCTURES.length){
+    s.tearT=0.7;
+    const st=structureNearest(s.group.position.x,s.group.position.z,6.5);
+    if(st)structureCollapse(st,s.group.position.x,s.group.position.z);
+  }
   s.angle+=dt*.7;const x=Math.cos(s.angle)*15,z=Math.sin(s.angle*1.3)*15;s.group.position.set(x,0,z);s.group.rotation.y+=dt*5;
   const d=Math.hypot(player.pos.x-x,player.pos.z-z);
   s.pulseT=(s.pulseT||0)-dt;
@@ -3556,6 +4429,12 @@ function floodUpdate(s,dt){
   const k=clamp(s.t/s.dur,0,1);const y=WATER_Y+s.peak*Math.sin(k*Math.PI);s.group.position.y=y-.5;
   if(!player.dead&&player.pos.y+PLAYER_H*.55<y){damage(30*dt);player.vel.y=Math.max(player.vel.y,2.4);if(Math.random()<.05)playSfx('water');}
   for(const n of npcs){if(!n.dead&&n.pos.y<y+.25){n.hp-=35*dt;if(n.hp<=0)npcDie(n)}}
+  if(STRUCTURES.length){
+    for(const st of STRUCTURES){
+      if(st.dead||st.mode!=='idle')continue;
+      if(y>st.pivot.y+Math.min(st.h*0.35,1.6))structureCollapse(st,0,0);
+    }
+  }
 }
 function meteorInit(){
   setSkyColor(0x2d3245); scene.fog.color.setHex(0x34384a); sun.intensity=.55; hemi.intensity=.6;
@@ -3591,6 +4470,7 @@ function meteorUpdate(s,dt){
     if(r.position.y<=.45){
       // direct_contact_lethal — 陨石落地判定区域内致死
       strikeHit(u.tx,u.tz);
+      damageStructuresNear(u.tx,u.tz,3.4,'collapse',{fx:u.tx,fz:u.tz});
       for(let k=0;k<5;k++) spawnDebris(u.tx,0.6,u.tz,rnd(-7,7),rnd(5,11),rnd(-7,7),rnd(0.18,0.45),0x6b5442,rnd(0.9,1.8));
       if(!player.dead){const pd=Math.hypot(player.pos.x-u.tx,player.pos.z-u.tz);if(pd<7.5)knock(player.pos.x-u.tx,player.pos.z-u.tz,2+(7.5-pd)*1.1);}
       s.group.remove(r);
@@ -3611,7 +4491,7 @@ function acidInit(){
 }
 function acidUpdate(s,dt){
   for(let i=0;i<s.drops.length;i++){const d=s.drops[i];d.y-=d.v*dt;if(d.y<-3)d.y+=48;s.dummy.position.set(player.pos.x+d.x,d.y,player.pos.z+d.z);s.dummy.updateMatrix();s.rain.setMatrixAt(i,s.dummy.matrix)}s.rain.instanceMatrix.needsUpdate=true;
-  if(!player.dead&&!hasRoof())damage(11*dt);
+  if(!player.dead&&!hasRoof()&&!isIndoor())damage(11*dt);
 }
 
 /* ============================================================
@@ -3658,7 +4538,7 @@ function blizzardInit(){
 }
 function blizzardUpdate(s,dt){
   for(let i=0;i<s.flakes.length;i++){const f=s.flakes[i];f.y-=f.v*dt;f.x+=f.dx*dt;if(f.y<-2){f.y+=40;f.x=rnd(-45,45);f.z=rnd(-45,45);}s.dummy.position.set(player.pos.x+f.x,f.y,player.pos.z+f.z);s.dummy.updateMatrix();s.snow.setMatrixAt(i,s.dummy.matrix);}s.snow.instanceMatrix.needsUpdate=true;
-  if(!player.dead&&!hasRoof()){
+  if(!player.dead&&!hasRoof()&&!isIndoor()){
     let warm=false;
     for(const n of npcs){ if(!n.dead && Math.hypot(n.pos.x-player.pos.x,n.pos.z-player.pos.z)<5.5){ warm=true; break; } }
     for(const rp of NET.peers.values()){ if(rp.active && Math.hypot(rp.pos.x-player.pos.x,rp.pos.z-player.pos.z)<5.5){ warm=true; break; } }
@@ -3697,6 +4577,22 @@ function earthquakeInit(){
 function earthquakeUpdate(s,dt){
   s.shakeT+=dt;
   camYaw+=Math.sin(s.shakeT*18)*.008;
+  // 建筑被震塌：每隔一秒左右倒一栋，全部塌完前留出逃生空当
+  s.collapseT=(s.collapseT||0)-dt;
+  if(s.collapseT<=0&&STRUCTURES.length){
+    const list=[];
+    for(const q of STRUCTURES) if(q.mode==='idle') list.push({q,d:Math.hypot(q.pivot.x-player.pos.x,q.pivot.z-player.pos.z)});
+    if(list.length>2){
+      s.collapseT=0.62+Math.random()*0.5;
+      list.sort((a,b)=>a.d-b.d);
+      const pick = (Math.random()<0.62 ? list[rndi(0,Math.min(3,list.length-1))] : list[rndi(0,list.length-1)]).q;
+      structureCollapse(pick,player.pos.x,player.pos.z);
+      if(Math.random()<0.28&&list.length>4){
+        const other=list[rndi(2,list.length-1)].q;
+        if(other!==pick) structureCollapse(other,player.pos.x,player.pos.z);
+      }
+    }
+  }
   s.nextPush-=dt;
   if(s.nextPush<=0){
     s.nextPush=.55;
@@ -3728,14 +4624,15 @@ function sandstormInit(){
 }
 function sandstormUpdate(s,dt){
   for(let i=0;i<s.particles.length;i++){const p=s.particles[i];p.x-=p.v*dt;p.y+=Math.sin(p.x*.3)*.4*dt;if(p.x<-50){p.x+=100;p.y=rnd(.5,16);p.z=rnd(-50,50);}s.dummy.position.set(player.pos.x+p.x,p.y,player.pos.z+p.z);s.dummy.updateMatrix();s.dust.setMatrixAt(i,s.dummy.matrix);}s.dust.instanceMatrix.needsUpdate=true;
-  if(!player.dead)damage((hasRoof()?2:4)*dt);
+  const sheltered=hasRoof()||isIndoor();
+  if(!player.dead)damage((sheltered?0:3)*dt);
   s.nextPush=(s.nextPush===undefined?0:s.nextPush)-dt;
-  if(!player.dead&&s.nextPush<=0){s.nextPush=.45;knock(-1,rnd(-0.3,0.3),2.4,{stun:0.12});}
+  if(!player.dead&&!sheltered&&s.nextPush<=0){s.nextPush=.45;knock(-1,rnd(-0.3,0.3),2.4,{stun:0.12});}
   for(let i=s.chunks.length-1;i>=0;i--){
     const c=s.chunks[i],u=c.userData;
     c.position.x+=u.vx*dt;c.position.y+=u.vy*dt-4.9*dt*dt;u.vy-=9.8*dt;c.position.z+=u.vz*dt;u.life-=dt;
     const d=Math.hypot(player.pos.x-c.position.x,player.pos.z-c.position.z);
-    if(!player.dead&&d<1.2&&Math.abs(player.pos.y-c.position.y)<1.5)damage(20);
+    if(!player.dead&&!sheltered&&d<1.2&&Math.abs(player.pos.y-c.position.y)<1.5)damage(20);
     if(u.life<=0||c.position.y<-5){c.position.set(rnd(-25,25),rnd(1,4),rnd(-25,25));u.vx=rnd(8,18);u.vy=rnd(2,5);u.vz=rnd(-3,3);u.life=rnd(2,4);}
   }
 }
@@ -3769,6 +4666,7 @@ function volcanoUpdate(s,dt){
       u.vy-=14*dt;l.position.y+=u.vy*dt;
       l.position.x+=(u.tx-l.position.x)*dt*2.2;l.position.z+=(u.tz-l.position.z)*dt*2.2;
       if(l.position.y<=.5){l.position.y=.5;l.position.x=u.tx;l.position.z=u.tz;u.landed=true;
+        damageStructuresNear(u.tx,u.tz,3.0,'collapse',{fx:u.tx,fz:u.tz});
         for(let k=0;k<3;k++)spawnDebris(u.tx,0.5,u.tz,rnd(-4,4),rnd(3,7),rnd(-4,4),rnd(0.16,0.36),0x3d2a1a,rnd(0.8,1.6));
         if(!player.dead){const pd=Math.hypot(player.pos.x-u.tx,player.pos.z-u.tz);if(pd<4.5)knock(player.pos.x-u.tx,player.pos.z-u.tz,2+(4.5-pd)*1.1);}}
     } else {
@@ -4297,6 +5195,7 @@ function updateGame(dt){
    ============================================================ */
 function updatePlayer(dt){
   if (player.graceT > 0) player.graceT -= dt;
+  if (player.airGrace > 0) player.airGrace -= dt;
   if (player.dead){
     player.group.position.set(player.pos.x, player.pos.y + 0.45, player.pos.z);
     player.group.rotation.set(-Math.PI/2, player.group.rotation.y, 0);
@@ -4340,21 +5239,24 @@ function updatePlayer(dt){
   player.pos.x += (player.vel.x + player.push.x) * dt;
   player.pos.z += (player.vel.z + player.push.z) * dt;
   resolveHorizontal(player.pos, PLAYER_R);
+  stepUpAssist();
   player.push.multiplyScalar(Math.exp(-dt * 2.4));
   if (player.push.lengthSq() < 0.01) player.push.set(0, 0, 0);
 
   player.pos.y += player.vel.y * dt;
   const ground = supportHeight(player.pos.x, player.pos.z, prevY);
   if (player.pos.y <= ground){
-    // 坠落伤害：landing_velocity_threshold=24，max_fall_damage=100
+    // 坠落伤害：普通起跳（10.5）和几级台阶落地都不算，超过 14 才开始扣，且扣得温和
     const fallV = -player.vel.y;
-    if (fallV > 10 && !player.onGround && !(player.graceT > 0)){
-      const dmg = Math.min(100, (fallV - 10) * 4);
-      if (dmg > 2) damage(dmg);
+    window.__lastFall = fallV;
+    if (fallV > 14 && !player.onGround && !(player.graceT > 0) && !(player.airGrace > 0)){
+      const dmg = Math.min(60, (fallV - 14) * 3.2);
+      if (dmg > 3) damage(dmg);
     }
     player.pos.y = ground;
     player.vel.y = 0;
     player.onGround = true;
+    if (player.airGrace > 0) player.airGrace = 0;   // 气球落地即消耗掉这次免伤
   } else {
     player.onGround = false;
   }
@@ -4423,8 +5325,15 @@ function updateCamera(dt){
   }
 
   const target = new THREE.Vector3(player.pos.x, player.pos.y + 1.25, player.pos.z);
+  const shelter = currentShelter();
+  const indoors = !!shelter;
+  // 室内：机位距离按这间屋子的净宽/净高自适应，小棚子不会被顶到墙外
+  const indoorDist = shelter
+    ? Math.max(2.1, Math.min(Math.min(shelter.maxX - shelter.minX, shelter.maxZ - shelter.minZ) * 0.62,
+                            (shelter.ceilY - shelter.floorY) * 0.9, 4.2))
+    : 3.6;
   let dist = (G.state === 'lobby') ? camZoomLobby
-           : camZoomDist * (innerHeight > innerWidth ? 1.32 : 1);   // 竖屏拉远，避免角色占满下半屏
+           : (indoors ? Math.min(camZoomDist, indoorDist) : camZoomDist * (innerHeight > innerWidth ? 1.32 : 1));   // 竖屏拉远，避免角色占满下半屏
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   const dir = new THREE.Vector3(
     Math.sin(camYaw) * cp,
@@ -4432,8 +5341,25 @@ function updateCamera(dt){
     Math.cos(camYaw) * cp
   ).normalize();
 
-  // 大厅：塔体是封闭结构，避障会把相机压到贴脸，观景阶段直接跳过
-  if (G.state !== 'lobby'){
+  // 室内：沿视线拉近 + 撞墙时先抬高俯角，尽量别贴脸
+  if (indoors && G.state !== 'lobby'){
+    let hit = cameraHitDistance(target, dir, dist + 0.6);
+    let d2 = Math.max(1.15, Math.min(dist, hit - 0.22));
+    if (d2 < 2.3){
+      for (const dp of [0.16, 0.32, 0.5]){
+        const pp = Math.min(camPitch + dp, 0.95);
+        const d3v = new THREE.Vector3(
+          Math.sin(camYaw) * Math.cos(pp), Math.sin(pp), Math.cos(camYaw) * Math.cos(pp)
+        ).normalize();
+        const h3 = cameraHitDistance(target, d3v, dist + 0.6);
+        const dd = Math.max(1.15, Math.min(dist, h3 - 0.22));
+        if (dd > d2 + 0.25){ d2 = dd; dir.copy(d3v); }
+        if (d2 > 2.3) break;
+      }
+      if (d2 < 1.7) target.y += 0.35;   // 实在夹缝：抬取景中心，至少看得见上半身
+    }
+    dist = d2;
+  } else if (G.state !== 'lobby'){
     let hit = cameraHitDistance(target, dir, dist);
     if (hit < dist * 0.96){
       // 撞墙：按「偏转最小」的顺序换机位（先微微抬，再左右让开），找一个能看见人的角度，
@@ -4517,7 +5443,7 @@ renderer.domElement.addEventListener('touchend', () => { pinchDist0 = null; }, {
 const ITEMS = [
   { name:'草药', key:'1', effect(){ damage(-30); playSfx('survive'); spawnFloatText('+30 HP', '#4ade80'); } },
   { name:'苹果', key:'2', effect(){ damage(-15); playSfx('survive'); spawnFloatText('+15 HP', '#fbbf24'); } },
-  { name:'气球', key:'3', effect(){ player.vel.y = Math.max(player.vel.y, JUMP_V * 1.6); player.onGround = false; spawnFloatText('飞升', '#9ff'); } }
+  { name:'气球', key:'3', effect(){ player.vel.y = Math.max(player.vel.y, JUMP_V * 1.6); player.onGround = false; player.airGrace = 4.5; spawnFloatText('飞升', '#9ff'); } }
 ];
 let selectedSlot = 0;
 const itemSlots = document.querySelectorAll('.itemSlot');
@@ -5314,7 +6240,7 @@ function netTick(dt) {
 
 addEventListener('beforeunload', () => { try { if (NET.connected) netSend('bye'); } catch (e) {} });
 window.__NET = NET;   // 调试/自动化测试入口
-window.__DBG = { setState, G, player, camera, scene, THREE, setCamYaw:(v)=>{camYaw=v}, setCamPitch:(v)=>{camPitch=v}, setCamDist:(v)=>{camZoomDist=v}, startDisaster, spawnDebris, knock, forceDisaster: (t)=>setState('disaster', {disasterType: t}), debris: () => debrisList.length ,
+window.__DBG = { itemBoxes, spawnItemBox, clearItemBoxes, setState, G, player, camera, scene, THREE, isIndoor, colliders, shelters: () => SHELTERS, setCamYaw:(v)=>{camYaw=v}, setCamPitch:(v)=>{camPitch=v}, setCamDist:(v)=>{camZoomDist=v}, startDisaster, spawnDebris, knock, forceDisaster: (t)=>setState('disaster', {disasterType: t}), debris: () => debrisList.length, structures: () => STRUCTURES, collapseAll: () => { for (const st of STRUCTURES) structureCollapse(st, 0, 0); }, resetStructures,
   showMap: (i) => {                       // 调试：直接看某张图（0阳光农场 1废弃工站 2发射基地 3玻璃办公楼 4彩虹小镇）
     clearMapObjects();
     G.mapIdx = i; G.mapName = MAP_DEFS[i].name;
@@ -5357,6 +6283,17 @@ window.__DBG = { setState, G, player, camera, scene, THREE, setCamYaw:(v)=>{camY
 let started = false;
 let lastT = performance.now();
 
+const indoorFill = new THREE.PointLight(0xfff2dc, 0, 13, 1.4);
+scene.add(indoorFill);
+const indoorTipEl = document.getElementById('indoorTip');
+let _indoorTipOn = false;
+function updateIndoorTip(){
+  const inD = (G.state === 'playing' || G.state === 'disaster' || G.state === 'prep') && !player.dead && isIndoor();
+  indoorFill.intensity = inD ? 2.2 : 0;
+  if (inD) indoorFill.position.set(player.pos.x, player.pos.y + 2.4, player.pos.z);
+  if (inD !== _indoorTipOn){ _indoorTipOn = inD; indoorTipEl.classList.toggle('on', inD); }
+}
+
 function loop(now){
   const dt = Math.min((now - lastT) / 1000, 0.05);
   lastT = now;
@@ -5374,7 +6311,9 @@ function loop(now){
     updateItemCooldown(dt);
     updateNpcDeathParticles(dt);
   updateDebris(dt);
+    updateStructures(dt);
     if (G.state === 'prep' || G.state === 'disaster') updateItemBoxes(dt);
+    updateIndoorTip();
   } else {
     updateCamera(dt);
     updateNpcs(dt);
