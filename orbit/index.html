@@ -1786,13 +1786,26 @@ function aDoor(x, y, z, w, h, ry, color, frame, open){
     const m = new THREE.Mesh(new THREE.BoxGeometry(gw, gh, gd), mat(col));
     m.position.set(gx, gy, gz); m.castShadow = true; m.receiveShadow = true; g.add(m);
   };
-  put(w + 0.5, h + 0.32, 0.26, f, 0, h/2 + 0.1, 0);
+  // 门框：只做左右立梃 + 上槛 + 门槛，中间必须留空（以前是一整块实心板，看着像被堵死）
+  const ft = 0.26, fd = 0.26;
+  put(ft, h + 0.3, fd, f, -(w/2 + ft/2), (h + 0.3)/2 + 0.05, 0);      // 左立梃
+  put(ft, h + 0.3, fd, f,  (w/2 + ft/2), (h + 0.3)/2 + 0.05, 0);      // 右立梃
+  put(w + ft*2, 0.24, fd, f, 0, h + 0.17, 0);                          // 上槛
   if (!open){
-    put(w, h, 0.16, color, 0, h/2, 0.04);
-    put(0.07, h*0.5, 0.08, 0x2a2622, w*0.3, h*0.45, 0.14);
+    put(w - 0.02, h, 0.14, color, 0, h/2, 0.04);                       // 关着的门扇
+    put(0.07, h*0.5, 0.08, 0x2a2622, w*0.3, h*0.45, 0.14);             // 门把手
   } else {
-    // 门敞着：门扇贴在门洞一侧的墙上，门洞留空能走进去
-    put(w * 0.92, h, 0.1, color, w * 0.46 + 0.02, h/2, 0.02);
+    // 门敞着：门扇绕合页往里折 85°，贴在门洞内侧墙上，从外面看是空的
+    const leafW = w * 0.94;
+    const hinge = new THREE.Group();
+    const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafW, h, 0.1), mat(color));
+    leaf.position.set(leafW/2, 0, 0); leaf.castShadow = true; leaf.receiveShadow = true;
+    const knob = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.12, 0.08), mat(0x2a2622));
+    knob.position.set(leafW - 0.14, 0.05, 0.09); leaf.add(knob);
+    hinge.add(leaf);
+    hinge.position.set(-w/2 + 0.02, h/2, 0.02);
+    hinge.rotation.y = 1.49;                                           // 约 85°，朝屋里开
+    g.add(hinge);
   }
   put(w + 1.0, 0.2, 1.1, 0xbdb4a4, 0, -0.1, 0.45);
   g.position.set(x, y, z); g.rotation.y = ry || 0;
@@ -5065,6 +5078,7 @@ function updateNpcs(dt){
     const dist = to.length();
 
     if (dist < 1.2){
+      n.stuck = false;
       n.wait -= dt;
       if (n.wait <= -1.5){
         const ft = G.state === 'disaster' ? npcFleeTarget(n) : new THREE.Vector3(rnd(-16,16), 0, rnd(-16,16));
@@ -5079,35 +5093,51 @@ function updateNpcs(dt){
         sp = (G.disasterType === 'meteor' || G.disasterType === 'sandstorm') ? 7 : 6.2;
       }
       const nx = n.pos.x + to.x * sp * dt, nz = n.pos.z + to.z * sp * dt;
+      n.blockT = (n.blockT || 0) - dt;
       if (npcBlocked(nx, n.pos.y, nz)){
-        // 撞墙了：换个方向绕过去，别直接穿进屋里
-        const a = Math.atan2(to.x, to.z) + (Math.random() < 0.5 ? 1 : -1) * rnd(1.1, 2.0);
-        n.target.set(
-          clamp(n.pos.x + Math.sin(a) * 9, -19, 19), 0,
-          clamp(n.pos.z + Math.cos(a) * 9, -19, 19)
-        );
-        n.wait = rnd(0.15, 0.5);
-        if (G.state === 'disaster'){
-          const ft = npcFleeTarget(n);
-          if (ft && !npcBlocked(ft.x, n.pos.y, ft.z)) n.target.set(ft.x, 0, ft.z);
+        // 撞墙：隔 0.5~0.9 秒才换一次目标。以前是每帧都重随机，
+        // 导致朝向在两个方向之间来回翻，看起来就是原地疯狂抽搐
+        n.stuck = true;
+        if (n.blockT <= 0){
+          const a = Math.atan2(to.x, to.z) + (Math.random() < 0.5 ? 1 : -1) * rnd(1.1, 2.0);
+          n.target.set(
+            clamp(n.pos.x + Math.sin(a) * 9, -19, 19), 0,
+            clamp(n.pos.z + Math.cos(a) * 9, -19, 19)
+          );
+          if (G.state === 'disaster'){
+            const ft = npcFleeTarget(n);
+            if (ft && !npcBlocked(ft.x, n.pos.y, ft.z)) n.target.set(ft.x, 0, ft.z);
+          }
+          n.blockT = rnd(0.5, 0.9);
+          n.wait = rnd(0.15, 0.4);
         }
       } else {
+        n.stuck = false;
         n.pos.x = nx;
         n.pos.z = nz;
       }
-      n.group.rotation.y = Math.atan2(to.x, to.z);
+      // 朝向走最短弧平滑转，不要硬切（硬切 + 目标抖动 = 抽搐）
+      const wantYaw = Math.atan2(to.x, to.z);
+      let dyaw = wantYaw - n.group.rotation.y;
+      while (dyaw > Math.PI) dyaw -= Math.PI * 2;
+      while (dyaw < -Math.PI) dyaw += Math.PI * 2;
+      const yawStep = dyaw * Math.min(1, dt * (n.stuck ? 2.5 : 9));
+      n.group.rotation.y += clamp(yawStep, -5.5 * dt, 5.5 * dt);   // 限制最大角速度，别一帧之内扭半圈
 
-      n.animT += dt * sp * 1.1;
-      const sw = Math.sin(n.animT) * 0.55;
+      n.animT += dt * sp * (n.stuck ? 0 : 1.1);
+      const sw = n.stuck ? 0 : Math.sin(n.animT) * 0.55;
       n.group.userData.legL.rotation.x = sw;
       n.group.userData.legR.rotation.x = -sw;
       n.group.userData.armL.rotation.x = -sw * 0.6;
       n.group.userData.armR.rotation.x = sw * 0.6;
     }
 
-    // 掉海
+    // 落点高度：小落差平滑过渡，避免站在台地/水池边缘时上下抖
     const gh = supportHeight(n.pos.x, n.pos.z, n.pos.y);
-    n.pos.y = gh > -900 ? gh : -900;
+    if (gh > -900){
+      if (Math.abs(gh - n.pos.y) < 1.0 && n.pos.y > -900) n.pos.y += (gh - n.pos.y) * Math.min(1, dt * 14);
+      else n.pos.y = gh;
+    } else n.pos.y = -900;
     if (gh < WATER_Y + 0.4) npcDie(n);
 
     n.group.position.set(n.pos.x, n.pos.y, n.pos.z);
