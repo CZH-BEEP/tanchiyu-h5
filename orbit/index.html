@@ -1188,7 +1188,8 @@ body.is-start #mobile,body.is-start #disasterWarning{display:none!important}
 
 /* ---- 底部：角色卡 + 大按钮 ---- */
 .sx-bottom{position:absolute;left:0;right:0;bottom:0;padding:0 3vw 3.4vh;display:flex;align-items:flex-end;gap:2vw;z-index:4}
-.sx-cards{flex:1;display:flex;gap:10px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;scrollbar-width:none}
+.sx-cards{flex:1;display:flex;gap:10px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;scrollbar-width:none;
+  cursor:grab;touch-action:pan-x;scroll-behavior:smooth}
 .sx-cards::-webkit-scrollbar{display:none}
 .sx-pick{position:relative;flex:0 0 auto;width:clamp(92px,7.6vw,124px);height:clamp(58px,4.9vw,80px);border-radius:14px;
   background:linear-gradient(180deg,#3a4f9e,#1e2a60);border:3px solid #5c7ee0;overflow:hidden;cursor:pointer;
@@ -1494,6 +1495,7 @@ const JOIN_CD     = 3.0;     // 走进入场区后的确认倒计时（s）
 const JOIN_OPEN   = 1.15;    // 闸门开启到传送的时间（s）
 const JOIN_R      = 4.0;     // 入场区半径
 const AUTO_JOIN   = 9.0;     // 第 2 回合起等待多久自动入场（s）
+const AUTO_JOIN_FAST = 4.0;  // 已经确认过入场的玩家，之后每回合 4 秒自动传送
 const RESULT_TIME = 7;       // 结算等待时间（s，需 ≥ 投票时长+1）
 const WARN_TIME = 15;        // 灾害警告显示时长（原版 warning_display_seconds=15）
 const WALK_SPEED = 7.2;      // 步行速度（原版 walk_speed=16 stud/s，换算约7.2m/s）
@@ -2193,6 +2195,7 @@ const lobbyBoards = { gate: null, stats: null, rank: null };   // {lc, mesh}
 let joinPhase = 'idle';          // 入场状态：idle / count / open
 let joinT = 0;                   // 倒计时剩余
 let joinAuto = false;            // 是否自动入场（第 2 回合起）
+let joinSticky = false;          // 本局确认过一次入场就一直是 true，之后不再要求走光圈
 let lobbyGate = null;            // 卷帘门（入场时收起）
 let joinPad = null;              // 红毯尽头的入场光圈
 const JOIN_PAD = { x: LOBBY_X + 22.6, z: LOBBY_Z };
@@ -4855,13 +4858,13 @@ async function loadCharModels(){
 
 /* ---------- 玩家皮肤（同一套模型 x 配色/配件，金币解锁）---------- */
 const SKINS = [
-  { name:'卡卡',     model:0, tag:'迷你世界 · 原生模型', role:'男主 · 默认', price:0,    tint:[1,1,1], acc:null },
-  { name:'妮妮',     model:1, tag:'迷你世界 · 原生模型', role:'女主 · 默认', price:0,    tint:[1,1,1], acc:null },
-  { name:'酋长',     model:2, tag:'迷你世界 · 原生模型', role:'男 · 部落',   price:300,  tint:[1,1,1], acc:null },
-  { name:'酋长夫人', model:3, tag:'迷你世界 · 原生模型', role:'女 · 部落',   price:600,  tint:[1,1,1], acc:null },
-  { name:'熊孩子',   model:4, tag:'迷你世界 · 原生模型', role:'男 · 部落',   price:900,  tint:[1,1,1], acc:null },
-  { name:'队长汤姆', model:5, tag:'迷你世界 · 原生模型', role:'男 · 队长',   price:1200, tint:[1,1,1], acc:null },
-  { name:'特工罗拉', model:6, tag:'迷你世界 · 原生模型', role:'女 · 特工',   price:1500, tint:[1,1,1], acc:null }
+  { name:'卡卡',     model:0, tag:'默认角色', role:'男 · 默认',  price:0,    tint:[1,1,1], acc:null },
+  { name:'妮妮',     model:1, tag:'默认角色', role:'女 · 默认',  price:0,    tint:[1,1,1], acc:null },
+  { name:'酋长',     model:2, tag:'部落',     role:'男 · 部落',  price:300,  tint:[1,1,1], acc:null },
+  { name:'酋长夫人', model:3, tag:'部落',     role:'女 · 部落',  price:600,  tint:[1,1,1], acc:null },
+  { name:'熊孩子',   model:4, tag:'部落',     role:'男 · 部落',  price:900,  tint:[1,1,1], acc:null },
+  { name:'队长汤姆', model:5, tag:'救援队',   role:'男 · 队长',  price:1200, tint:[1,1,1], acc:null },
+  { name:'特工罗拉', model:6, tag:'特工',     role:'女 · 特工',  price:1500, tint:[1,1,1], acc:null }
 ];
 /* 现在 7 个角色全部是模型库原件、原名，没有一套是染色改的。
    再加角色只要两步：
@@ -6938,9 +6941,9 @@ function setState(s, src){
     joinPhase = 'idle'; joinT = 0; joinAuto = false;
     applyGate(0);
     if (joinPad && joinPad.redraw) joinPad.redraw(false);
-    setTip(G.round > 1
-      ? '第 ' + G.round + ' 回合 · 【' + G.mapName + '】\n走进光圈加入，或等 ' + AUTO_JOIN + ' 秒自动入场'
-      : '【' + G.mapName + '】已抽好，就在闸门后面\n走进红毯尽头的光圈，加入本局');
+    setTip((joinSticky || G.round > 1)
+      ? '第 ' + G.round + ' 回合 · 【' + G.mapName + '】\n已确认入场 · ' + AUTO_JOIN_FAST + ' 秒后自动传送'
+      : '【' + G.mapName + '】已抽好，就在闸门后面\n走进红毯尽头的光圈确认入场，之后每回合自动传送');
     // 出生在红毯起点、大厅中轴偏南，正对出发闸门（闸门关着，看不到岛）
     placePlayer(LOBBY_X + 14.6, LOBBY_Z, true);
     camYaw = -1.44;                         // 镜头在身后（塔的东侧空地），视线沿红毯切向闸门
@@ -7065,11 +7068,10 @@ function applyGate(k){
 
 function requestJoin(auto){
   if (G.state !== 'lobby' || joinPhase !== 'idle') return;
-  joinPhase = 'count'; joinT = JOIN_CD; joinAuto = !!auto;
+  // 一旦确认，就一定会被传送：不再因为走出光圈而取消（取消只能点右下角）
+  joinPhase = 'count'; joinT = JOIN_CD; joinAuto = true; joinSticky = true;
   if (joinPad && joinPad.redraw) joinPad.redraw(true);
-  setTip(auto
-    ? '入场确认 · ' + Math.round(JOIN_CD) + ' 秒后开门\n点右下角可取消'
-    : '入场确认 · ' + Math.round(JOIN_CD) + ' 秒后开门\n走出光圈可以取消');
+  setTip('已确认入场 · ' + Math.round(JOIN_CD) + ' 秒后自动传送\n点右下角「取消入场」可以退');
   showBanner('入 场 确 认', 900);
   playSfx('tick');
 }
@@ -7110,7 +7112,7 @@ function updateJoinZone(dt){
   const on = playerOnPad();
   if (joinPhase === 'idle'){
     if (on) requestJoin(false);
-    else if (G.round > 1 && G.t > AUTO_JOIN) requestJoin(true);   // 第二回合起自动，不用每回合都走一趟
+    else if ((joinSticky || G.round > 1) && G.t > (joinSticky ? AUTO_JOIN_FAST : AUTO_JOIN)) requestJoin(true);   // 确认过一次之后每回合自动传送，不用再走到光圈
   } else if (joinPhase === 'count'){
     if (!joinAuto && !on){ cancelJoin(); }
     else {
@@ -8650,7 +8652,7 @@ function sxCta(){
 function sxRefresh(){
   const sk = SKINS[SX_PREV] || SKINS[0];
   const el = document.getElementById('sxName'); if (el) el.textContent = sk.name;
-  const rl = document.getElementById('sxRole'); if (rl) rl.textContent = sk.tag + ' · ' + sk.role;
+  const rl = document.getElementById('sxRole'); if (rl) rl.textContent = sk.role;
   const w = document.getElementById('sxWins');
   if (w && typeof STATS !== 'undefined') w.textContent = String(STATS.wins || 0);
   const c = document.getElementById('sxCoin'); if (c) c.textContent = String(COIN.n);
@@ -8861,6 +8863,38 @@ function sxScrollCard(i){
   const target = el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2;
   box.scrollLeft = Math.max(0, target);
 }
+
+/* 角色条：滚轮上下滚 → 左右滑；鼠标按住直接拖；触屏走原生手势 */
+(function sxCardsScroll(){
+  const box = document.getElementById('sxCards');
+  if (!box) return;
+  box.addEventListener('wheel', e => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;   // 本来就在横向滚就不管
+    if (box.scrollWidth <= box.clientWidth + 2) return;
+    box.scrollLeft += e.deltaY;
+    e.preventDefault();
+  }, { passive: false });
+
+  let down = false, x0 = 0, s0 = 0, moved = false;
+  box.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse') return;
+    down = true; moved = false; x0 = e.clientX; s0 = box.scrollLeft;
+    box.style.cursor = 'grabbing';
+  });
+  box.addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - x0;
+    if (Math.abs(dx) > 4) moved = true;
+    box.scrollLeft = s0 - dx;
+  });
+  const up = () => { if (!down) return; down = false; box.style.cursor = ''; if (moved) box.dataset.drag = '1'; };
+  box.addEventListener('pointerup', up);
+  box.addEventListener('pointercancel', up);
+  box.addEventListener('pointerleave', up);
+  box.addEventListener('click', e => {
+    if (box.dataset.drag){ e.stopPropagation(); e.preventDefault(); box.dataset.drag = ''; }
+  }, true);
+})();
 
 
 /* ============================================================
