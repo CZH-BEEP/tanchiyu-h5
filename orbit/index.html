@@ -109,8 +109,8 @@ svg .st{stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoi
   font-weight:800;color:var(--ink3);letter-spacing:0}
 .itemSlot:nth-child(2):before{content:"2"}
 .itemSlot:nth-child(3):before{content:"3"}
-.itemSlot.selected{border-color:rgba(92,200,255,.85);transform:translateY(-2px);
-  box-shadow:0 0 0 1px rgba(92,200,255,.32),0 0 22px rgba(92,200,255,.34),var(--sh)}
+.itemSlot.flash{border-color:var(--acc);transform:scale(.94);
+  box-shadow:0 0 0 1px var(--acc),0 0 18px rgba(240,196,74,.5)}
 .itIc{width:27px;height:27px;opacity:.95;pointer-events:none}
 .itemSlot .cdBadge{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
   border-radius:12px;background:rgba(3,10,18,.74);color:var(--warn);
@@ -1037,7 +1037,7 @@ body.is-start #mobile,body.is-start #disasterWarning{display:none!important}
   <button id="settingsBtn" type="button" aria-label="设置"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="st" cx="24" cy="24" r="6.6"/><path class="st" d="M24 8.6v4.2M24 35.2v4.2M8.6 24h4.2M35.2 24h4.2M13.2 13.2l3 3M31.8 31.8l3 3M34.8 13.2l-3 3M16.2 31.8l-3 3"/></svg></button>
   <div id="hint">WASD 移动 · Shift 加速 · 空格 跳跃<br>鼠标 视角 · 滚轮 缩放 · 1/2/3 道具 · E 使用 · Tab 排行榜 · N 跳过等待 · ESC 释放鼠标</div>
   <div id="itemBar">
-    <div class="itemSlot selected" data-tip="草药：恢复30HP"><img class="itIc" id="itIc0" alt=""><span class="cdBadge"></span><span class="itemName">草药<b>+30</b></span><div class="itemTooltip">草药<br>+30 HP</div></div>
+    <div class="itemSlot" data-tip="草药：恢复30HP"><img class="itIc" id="itIc0" alt=""><span class="cdBadge"></span><span class="itemName">草药<b>+30</b></span><div class="itemTooltip">草药<br>+30 HP</div></div>
     <div class="itemSlot" data-tip="苹果：恢复15HP"><img class="itIc" id="itIc1" alt=""><span class="cdBadge"></span><span class="itemName">苹果<b>+15</b></span><div class="itemTooltip">苹果<br>+15 HP</div></div>
     <div class="itemSlot" data-tip="气球：短暂漂浮"><img class="itIc" id="itIc2" alt=""><span class="cdBadge"></span><span class="itemName">气球<b>浮空</b></span><div class="itemTooltip">气球<br>短暂漂浮</div></div>
   </div>
@@ -4181,6 +4181,7 @@ function die(reason){
       player.pos.set(TOWER.x, TOWER.y, TOWER.z);
       camYaw = Math.atan2(LOBBY_X, LOBBY_Z);
       camPitch = 0.42;
+      snapCamera();
       // 找第一个存活 NPC 并显示"正在观战 XXX"
       const alive = npcs.filter(n => !n.dead);
       if (alive.length > 0) {
@@ -5181,6 +5182,11 @@ const voteState = {
 };
 
 let camYaw = Math.PI, camPitch = 0.2;
+/* 相机防抖：机位距离平滑 + 让位角度记忆（逐帧重选会让画面抽搐） */
+let camDistS = 0, camDistInit = false;
+let camSmooth = new THREE.Vector3(), camSmoothInit = false;
+let camRaise = 0;                                   // 取景中心抬高的平滑值
+let camAvoid = { dy: 0, dp: 0, life: 0, indoor: false };
 
 function resetPlayer(){
   player.hp = player.maxHp;
@@ -5260,6 +5266,7 @@ function setState(s, src){
     placePlayer(TOWER.x, TOWER.z, true);
     camYaw = Math.atan2(LOBBY_X, LOBBY_Z);  // 朝向灾害岛
     camPitch = 0.82;
+    snapCamera();
   }
 
   if (s === 'prep'){
@@ -5281,6 +5288,7 @@ function setState(s, src){
     // 避免出生点背靠大楼时相机被挤进墙里
     camYaw = (Math.abs(spx) < 0.3 && Math.abs(spz) < 0.3) ? Math.PI : Math.atan2(spx, spz);
     camPitch = 0.12;
+    snapCamera();
     showBanner('准 备', 1200);
     setTip('准备！【' + mapDef.name + '】\n灾害未知，找高地/掩体');
     // 随机生成道具箱
@@ -5519,6 +5527,11 @@ function updatePlayer(dt){
    相机
    ============================================================ */
 let FREE_CAM = false;
+function snapCamera(){                       // 传送/换图/观战时把平滑状态清零，避免机位从上一处滑过来
+  camDistInit = false; camSmoothInit = false; camRaise = 0;
+  camAvoid = { dy: 0, dp: 0, life: 0, indoor: false };
+}
+
 function updateCamera(dt){
   if (FREE_CAM) return;
   if (player.dead){
@@ -5561,53 +5574,107 @@ function updateCamera(dt){
 
   // 室内：沿视线拉近 + 撞墙时先抬高俯角，尽量别贴脸
   if (indoors && G.state !== 'lobby'){
-    let hit = cameraHitDistance(target, dir, dist + 0.6);
-    let d2 = Math.max(1.15, Math.min(dist, hit - 0.22));
-    if (d2 < 2.3){
-      for (const dp of [0.16, 0.32, 0.5]){
-        const pp = Math.min(camPitch + dp, 0.95);
-        const d3v = new THREE.Vector3(
-          Math.sin(camYaw) * Math.cos(pp), Math.sin(pp), Math.cos(camYaw) * Math.cos(pp)
-        ).normalize();
-        const h3 = cameraHitDistance(target, d3v, dist + 0.6);
-        const dd = Math.max(1.15, Math.min(dist, h3 - 0.22));
-        if (dd > d2 + 0.25){ d2 = dd; dir.copy(d3v); }
-        if (d2 > 2.3) break;
-      }
-      if (d2 < 1.7) target.y += 0.35;   // 实在夹缝：抬取景中心，至少看得见上半身
+    let d2 = -1;
+    // ① 先试上一帧选中的抬角（滞回：能用就继续用，不每帧重选）
+    if (camAvoid.life > 0 && camAvoid.indoor){
+      const pp = Math.min(camPitch + camAvoid.dp, 0.95);
+      const dv = new THREE.Vector3(
+        Math.sin(camYaw) * Math.cos(pp), Math.sin(pp), Math.cos(camYaw) * Math.cos(pp)
+      ).normalize();
+      const h = cameraHitDistance(target, dv, dist + 0.6);
+      const dd = Math.max(1.15, Math.min(dist, h - 0.22));
+      if (dd > 1.9){ d2 = dd; dir.copy(dv); }
     }
+    // ② 不行再重新找
+    if (d2 < 0){
+      const hit = cameraHitDistance(target, dir, dist + 0.6);
+      d2 = Math.max(1.15, Math.min(dist, hit - 0.22));
+      let dpBest = 0;
+      if (d2 < 2.3){
+        for (const dp of [0.16, 0.32, 0.5]){
+          const pp = Math.min(camPitch + dp, 0.95);
+          const d3v = new THREE.Vector3(
+            Math.sin(camYaw) * Math.cos(pp), Math.sin(pp), Math.cos(camYaw) * Math.cos(pp)
+          ).normalize();
+          const h3 = cameraHitDistance(target, d3v, dist + 0.6);
+          const dd = Math.max(1.15, Math.min(dist, h3 - 0.22));
+          if (dd > d2 + 0.25){ d2 = dd; dir.copy(d3v); dpBest = dp; }
+          if (d2 > 2.3) break;
+        }
+      }
+      camAvoid = { dy: 0, dp: dpBest, life: 0.45, indoor: true };
+    }
+    // 夹缝里抬取景中心：走平滑，不要一帧一跳
+    const wantRaise = d2 < 1.7 ? 0.35 : 0;
+    camRaise += (wantRaise - camRaise) * Math.min(1, dt * 7);
+    target.y += camRaise;
     dist = d2;
   } else if (G.state !== 'lobby'){
     let hit = cameraHitDistance(target, dir, dist);
     if (hit < dist * 0.96){
-      // 撞墙：按「偏转最小」的顺序换机位（先微微抬，再左右让开），找一个能看见人的角度，
-      // 都比贴墙强时取最好的那个；实在四面是墙才压低距离
-      const attempts = [[0,0.35],[-0.5,0],[0.5,0],[-0.5,0.3],[0.5,0.3],[0,0.85],[-1,0.2],[1,0.2]];
-      let best = { dir: dir, hit: hit };
-      for (const [dy, dp] of attempts){
-        const pp = Math.min(camPitch + dp, 1.42);
-        const d2 = new THREE.Vector3(
-          Math.sin(camYaw + dy) * Math.cos(pp), Math.sin(pp), Math.cos(camYaw + dy) * Math.cos(pp)
+      let solved = false;
+      // ① 上一帧让开的角度仍然可用就继续用（关键：避免在两个机位之间来回跳）
+      if (camAvoid.life > 0 && !camAvoid.indoor){
+        const pp = Math.min(camPitch + camAvoid.dp, 1.42);
+        const dv = new THREE.Vector3(
+          Math.sin(camYaw + camAvoid.dy) * Math.cos(pp), Math.sin(pp), Math.cos(camYaw + camAvoid.dy) * Math.cos(pp)
         ).normalize();
-        const h2 = cameraHitDistance(target, d2, dist);
-        if (h2 > best.hit + 0.5) best = { dir: d2, hit: h2 };
-        if (h2 >= dist * 0.98) { best = { dir: d2, hit: h2 }; break; }
+        const h2 = cameraHitDistance(target, dv, dist);
+        if (h2 >= dist * 0.94){ dir.copy(dv); hit = h2; solved = true; }
       }
-      dir.copy(best.dir); hit = best.hit;
+      // ② 重新找一个能看见人的角度
+      if (!solved){
+        const attempts = [[0,0.35],[-0.5,0],[0.5,0],[-0.5,0.3],[0.5,0.3],[0,0.85],[-1,0.2],[1,0.2]];
+        let best = { dir: dir.clone(), hit: hit, dy: 0, dp: 0 };
+        for (const [dy, dp] of attempts){
+          const pp = Math.min(camPitch + dp, 1.42);
+          const d2v = new THREE.Vector3(
+            Math.sin(camYaw + dy) * Math.cos(pp), Math.sin(pp), Math.cos(camYaw + dy) * Math.cos(pp)
+          ).normalize();
+          const h2 = cameraHitDistance(target, d2v, dist);
+          if (h2 > best.hit + 0.5) best = { dir: d2v, hit: h2, dy, dp };
+          if (h2 >= dist * 0.98) { best = { dir: d2v, hit: h2, dy, dp }; break; }
+        }
+        dir.copy(best.dir); hit = best.hit;
+        camAvoid = { dy: best.dy, dp: best.dp, life: 0.45, indoor: false };
+      }
       if (hit < dist * 0.96){
-        // 实在没有合适机位（夹缝里）：贴近但不穿墙，同时把取景中心抬高一点，
-        // 至少保证角色在画面里、不是一整屏墙面
+        // 实在没有合适机位（夹缝里）：贴近但不穿墙，取景中心平滑抬高
+        const wantRaise = Math.max(0, Math.min(0.9, (3.2 - hit) * 0.5));
+        camRaise += (wantRaise - camRaise) * Math.min(1, dt * 7);
+        target.y += camRaise;
         dist = Math.max(3.2, hit - 0.4);
-        target.y += Math.max(0, Math.min(0.9, (3.2 - hit) * 0.5));
+      } else {
+        camRaise += (0 - camRaise) * Math.min(1, dt * 7);
       }
+    } else {
+      camRaise += (0 - camRaise) * Math.min(1, dt * 7);
+      if (camAvoid.life > 0.06) camAvoid.life = Math.max(0.06, camAvoid.life - dt);   // 让记忆慢慢过期
     }
   }
+  camAvoid.life = Math.max(0, camAvoid.life - dt);
+
+  // 机位距离：遇到墙立刻收（不能穿），离墙后缓慢放回 —— 挡住/没挡住之间不再逐帧跳
+  if (!camDistInit){ camDistS = dist; camDistInit = true; }
+  else if (dist < camDistS) camDistS = dist;
+  else camDistS += (dist - camDistS) * Math.min(1, dt * 3.5);
+  dist = camDistS;
 
   const desired = target.clone().addScaledVector(dir, dist);
   const gy = supportHeight(desired.x, desired.z, player.pos.y + 3) + 1.1;
   if (desired.y < gy) desired.y = gy;
 
-  camera.position.copy(desired);
+  // 机位再走一层极短平滑：收（贴墙）快、放（离墙）慢，
+  // 这样即使判定结果在相邻帧之间翻转，画面上也是滑过去的，不会一抽
+  if (!camSmoothInit){ camSmooth.copy(desired); camSmoothInit = true; }
+  else {
+    const shrinking = desired.distanceToSquared(target) < camSmooth.distanceToSquared(target);
+    const k = 1 - Math.exp(-(shrinking ? 45 : 9) * Math.min(dt, 0.05));
+    camSmooth.lerp(desired, k);
+  }
+  const gyc = supportHeight(camSmooth.x, camSmooth.z, player.pos.y + 3) + 1.1;
+  if (camSmooth.y < gyc) camSmooth.y = gyc;
+  camera.position.copy(camSmooth);
   camera.lookAt(target);
 
   // 镜头抖：灾害冲击时给一点物理反馈
@@ -5659,8 +5726,8 @@ renderer.domElement.addEventListener('touchend', () => { pinchDist0 = null; }, {
    道具栏点击使用（INPUT-EQUIP/USE）
    ============================================================ */
 const ITEMS = [
-  { name:'草药', key:'1', effect(){ damage(-30); playSfx('survive'); spawnFloatText('+30 HP', '#4ade80'); } },
-  { name:'苹果', key:'2', effect(){ damage(-15); playSfx('survive'); spawnFloatText('+15 HP', '#fbbf24'); } },
+  { name:'草药', key:'1', heal:true, effect(){ damage(-30); playSfx('survive'); spawnFloatText('+30 HP', '#4ade80'); } },
+  { name:'苹果', key:'2', heal:true, effect(){ damage(-15); playSfx('survive'); spawnFloatText('+15 HP', '#fbbf24'); } },
   { name:'气球', key:'3', effect(){ player.vel.y = Math.max(player.vel.y, JUMP_V * 1.6); player.onGround = false; player.airGrace = 4.5; spawnFloatText('飞升', '#9ff'); } }
 ];
 let selectedSlot = 0;
@@ -5695,29 +5762,41 @@ function showToast(msg){
 
 function useItem(idx){
   const it = ITEMS[idx];
+  flashSlot(idx);
   if(player.dead) { showToast('已阵亡，无法使用道具'); return; }
-  if(G.state !== 'disaster' && G.state !== 'prep') { showToast('准备阶段之后才能用道具'); return; }
+  if(G.state === 'result' || G.state === 'end') { showToast('本局已结束'); return; }
   if(itemCD[idx] > 0) { showToast(it.name + ' 冷却中 · ' + Math.ceil(itemCD[idx]) + ' 秒'); return; }
   it.effect();
   itemCD[idx] = ITEM_CD[idx];
-  showToast(it.name + ' 已使用');
+  showToast(it.name + ' 已使用' + (it.heal && player.hp >= player.maxHp ? ' · 血已满' : ''));
   if(navigator.vibrate) navigator.vibrate(28);
+}
+
+function flashSlot(i){
+  const s = itemSlots[i]; if (!s) return;
+  s.classList.add('flash');
+  clearTimeout(s._flashT);
+  s._flashT = setTimeout(() => s.classList.remove('flash'), 340);
 }
 
 itemSlots.forEach((slot, i) => {
   slot.style.cursor = 'pointer';
   slot.style.pointerEvents = 'auto';
-  slot.addEventListener('click', e => { e.stopPropagation(); selectedSlot = i; updateSelectedSlot(); useItem(i); });
+  slot.style.touchAction = 'manipulation';
+  slot.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation();
+    selectedSlot = i;
+    useItem(i);                       // 按下即触发，不等 click 合成
+  });
 });
 
 const survCard = document.getElementById('survivors');
 survCard.title = '点击查看排行榜';
 survCard.addEventListener('click', e => { e.stopPropagation(); showScoreBoard(); });
 
-function updateSelectedSlot(){
-  itemSlots.forEach((s, i) => s.classList.toggle('selected', i === selectedSlot));
+function updateSelectedSlot(){           // 键盘切换时只闪一下，不常驻高亮
+  flashSlot(selectedSlot);
 }
-updateSelectedSlot();
 
 addEventListener('keydown', e => {
   if (!started) return;
