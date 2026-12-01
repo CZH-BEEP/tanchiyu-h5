@@ -303,8 +303,8 @@ svg .st{stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoi
   background:linear-gradient(180deg,#5cc6ee,#1c86bb);
   box-shadow:0 8px 20px rgba(30,130,180,.36),inset 0 1px 0 rgba(255,255,255,.36)}
 
-#votePanel{position:fixed;inset:0;z-index:18;display:none;align-items:center;justify-content:center;
-  background:rgba(2,7,13,.64);}
+#votePanel{position:fixed;inset:0;z-index:36;display:none;align-items:center;justify-content:center;
+  background:rgba(2,7,13,.72);}
 #votePanel .vpanel{width:min(500px,calc(100% - 28px));padding:20px;border-radius:18px;
   background:var(--g2);border:1px solid var(--line);box-shadow:var(--sh-lg)}
 #votePanel h2{font-size:15px;letter-spacing:.16em;text-align:center;margin-bottom:4px;
@@ -493,7 +493,7 @@ svg .st{stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoi
 .itemSlot.selected{border-color:var(--acc);transform:translateY(-3px);
   box-shadow:0 0 0 2px rgba(255,194,71,.22),0 5px 0 rgba(4,8,12,.5)}
 .itemSlot:active{transform:translateY(2px) scale(.97);box-shadow:0 1px 0 rgba(4,8,12,.5)}
-.itIc{width:28px;height:28px}
+.itIc{width:33px;height:33px;object-fit:contain;image-rendering:auto}
 .itemSlot:before{left:5px;top:2px;color:var(--ink3);font-size:8px;font-weight:800;opacity:.9}
 .itemSlot .cdBadge{background:rgba(6,12,18,.8);border-radius:10px;color:var(--warn);
   font-weight:900;letter-spacing:0}
@@ -1037,9 +1037,9 @@ body.is-start #mobile,body.is-start #disasterWarning{display:none!important}
   <button id="settingsBtn" type="button" aria-label="设置"><svg viewBox="0 0 48 48" aria-hidden="true"><circle class="st" cx="24" cy="24" r="6.6"/><path class="st" d="M24 8.6v4.2M24 35.2v4.2M8.6 24h4.2M35.2 24h4.2M13.2 13.2l3 3M31.8 31.8l3 3M34.8 13.2l-3 3M16.2 31.8l-3 3"/></svg></button>
   <div id="hint">WASD 移动 · Shift 加速 · 空格 跳跃<br>鼠标 视角 · 滚轮 缩放 · 1/2/3 道具 · E 使用 · Tab 排行榜 · N 跳过等待 · ESC 释放鼠标</div>
   <div id="itemBar">
-    <div class="itemSlot selected" data-tip="草药：恢复30HP"><svg class="itIc" viewBox="0 0 32 32"><path d="M16 28V15.4" stroke="#2f7a3a" stroke-width="2" stroke-linecap="round" fill="none"/><path d="M16 18.4C11 18.4 7.8 15.4 6.6 10.8 11.6 9.6 15.4 12.2 16 18.4Z" fill="#67d97a" stroke="#22632c" stroke-width="1.6"/><path d="M16 22.4C21 22.4 24.2 19.4 25.4 14.8 20.4 13.6 16.6 16.2 16 22.4Z" fill="#4fbf63" stroke="#22632c" stroke-width="1.6"/><path d="M16 13.6C15.2 9.6 16.6 6 19.8 3.8 21.2 7.4 19.6 11.4 16 13.6Z" fill="#8ce894" stroke="#22632c" stroke-width="1.6"/></svg><span class="cdBadge"></span><span class="itemName">草药<b>+30</b></span><div class="itemTooltip">草药<br>+30 HP</div></div>
-    <div class="itemSlot" data-tip="苹果：恢复15HP"><svg class="itIc" viewBox="0 0 32 32"><path d="M16 10.6C13 8.8 8.6 10.2 7.4 14.4 5.8 19.8 9.2 28 16 28 22.8 28 26.2 19.8 24.6 14.4 23.4 10.2 19 8.8 16 10.6Z" fill="#e2453b" stroke="#7e1b16" stroke-width="1.7"/><ellipse cx="11.8" cy="16.2" rx="1.8" ry="3.4" fill="#ff948c" opacity=".7"/><path d="M16 10.6V6.6" stroke="#7a5124" stroke-width="2.1" stroke-linecap="round"/><path d="M16.8 7.6C19 4.4 23.2 4.2 25.2 6.2 23.8 9 20 9.6 16.8 7.6Z" fill="#67d97a" stroke="#22632c" stroke-width="1.5"/></svg><span class="cdBadge"></span><span class="itemName">苹果<b>+15</b></span><div class="itemTooltip">苹果<br>+15 HP</div></div>
-    <div class="itemSlot" data-tip="气球：短暂漂浮"><svg class="itIc" viewBox="0 0 32 32"><ellipse cx="16" cy="12.4" rx="7.2" ry="8.8" fill="#ff6b8a" stroke="#8f2340" stroke-width="1.7"/><ellipse cx="13" cy="9.2" rx="1.9" ry="3.2" fill="#ffffff" opacity=".55"/><path d="M13.6 20.4L16 23.2 18.4 20.4Z" fill="#8f2340"/><path d="M16 23.2C13.4 25.4 18.6 27.2 16 30" stroke="#8f2340" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span class="cdBadge"></span><span class="itemName">气球<b>浮空</b></span><div class="itemTooltip">气球<br>短暂漂浮</div></div>
+    <div class="itemSlot selected" data-tip="草药：恢复30HP"><img class="itIc" id="itIc0" alt=""><span class="cdBadge"></span><span class="itemName">草药<b>+30</b></span><div class="itemTooltip">草药<br>+30 HP</div></div>
+    <div class="itemSlot" data-tip="苹果：恢复15HP"><img class="itIc" id="itIc1" alt=""><span class="cdBadge"></span><span class="itemName">苹果<b>+15</b></span><div class="itemTooltip">苹果<br>+15 HP</div></div>
+    <div class="itemSlot" data-tip="气球：短暂漂浮"><img class="itIc" id="itIc2" alt=""><span class="cdBadge"></span><span class="itemName">气球<b>浮空</b></span><div class="itemTooltip">气球<br>短暂漂浮</div></div>
   </div>
 </div>
 
@@ -1158,7 +1158,7 @@ const GRAV      = 15;
 const JUMP_V    = 10.5;
 const PREP_TIME = 30;        // 准备时间（原版规格推理值30s）
 const LOBBY_TIME = 10;       // 大厅等待时间（s）
-const RESULT_TIME = 5;       // 结算等待时间（s）
+const RESULT_TIME = 7;       // 结算等待时间（s，需 ≥ 投票时长+1）
 const WARN_TIME = 15;        // 灾害警告显示时长（原版 warning_display_seconds=15）
 const WALK_SPEED = 7.2;      // 步行速度（原版 walk_speed=16 stud/s，换算约7.2m/s）
 const RUN_SPEED  = 11.5;     // 冲刺速度
@@ -1198,29 +1198,29 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x8fcbe8);
 scene.fog = new THREE.Fog(0x9ed3ee, 75, 270);
 
-/* 渐变天穹：天顶偏深、地平线偏亮，比纯色背景多一层空气感 */
-const skyMat = new THREE.ShaderMaterial({
-  uniforms: {
-    cTop: { value: new THREE.Color(0x4a90c0) },
-    cMid: { value: new THREE.Color(0x8fcbe8) },
-    cBot: { value: new THREE.Color(0xd6ecf7) }
-  },
-  vertexShader: 'varying float hh; void main(){ hh = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-  fragmentShader: 'uniform vec3 cTop; uniform vec3 cMid; uniform vec3 cBot; varying float hh;'
-    + 'void main(){ vec3 c = cMid; if (hh > 0.0) c = mix(cMid, cTop, pow(hh, 0.55)); else c = mix(cMid, cBot, pow(-hh, 0.45)); gl_FragColor = vec4(c, 1.0); }',
-  side: THREE.BackSide, depthWrite: false, fog: false
-});
-const skyDome = new THREE.Mesh(new THREE.SphereGeometry(640, 32, 20), skyMat);
+/* 天穹：美化包 bright_brick 的 day_sky 全景图，按每张地图的主色做染色 */
+const SKY_IMG = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUEBAQEAwUEBAQGBQUGCA0ICAcHCBALDAkNExAUExIQEhIUFx0ZFBYcFhISGiMaHB4fISEhFBkkJyQgJh0gISD/2wBDAQUGBggHCA8ICA8gFRIVICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICD/wAARCAKABQADASIAAhEBAxEB/8QAGwABAQEBAQEBAQAAAAAAAAAAAAEEAwIFBgf/xAAuEAEAAgEEAgMBAAEDBAIDAAAAERIBAgMTYQQhBTFRQRQVIiMGUnGBMpFCcqH/xAAbAQEBAQEBAQEBAAAAAAAAAAAAAQIEAwUHBv/EACQRAQEAAwACAgICAwEAAAAAAAASAQIRAwQTFCExIkEFMlEV/9oADAMBAAIRAxEAPwD80A/ZX4UAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACoACggqACoACggoCAACgICggKCCoACggCAKigAAKAgoCAAAACgIKAgoCAIAKogoCAoIKgAAAoCCoACggKggoogAAoCAACogAqiAoIKIICqIAAKAgKCAoIKAgoCAoIAgAqiAoIKAioACgICggACoAAACoAKAgqAAoICggoCCgIKAgKCAACoAAAKgAKCAoICggKCAqCCooAoIKgAoAAAAAAgAKACAAoigAAAAAAAiiAAoAAAAAAAAAAAAAIAAACgAgAAAAAKACAAAAoAAAIACgAAAAAgAKACAAoAIACgAAAgAKAAAAAAAAAAACAAoAIACgAAAgAKAAAAAAAAAAAAAAACAAoAAAAAAB/QABAAUAAAAAAAAAAAAAAAAAAAAAABQEFAQUBBQEFAQUBFAEFARQBBQEFAQUBBQEFAQUBBQEFARQARQEFAQUBBQEFAQUBBQEFAQUBFAEFAQUBFAEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQBFAQUBBQEFAQUBBQEUARQBBQEFAQUBBQEFAQUBBQEFAQUBBQAAAFEQUBBQEBQQFBBQEFQAFBBQEBQQAAAAVABQEAABQQAAAAVAAUEAAFAQFBAABQEFAQFBBUABQQVAAUEAAAAFQAUBBQEFQAAAVABQEAAAAFQAFBAUEAAFAQFBBQEFAQVAAUEBQQAAAAAAFBBUAFQAVABUAFQAUBBQEFAQAAUBBQEFAQVABUABQQAAFBAABUAFAQFBAUEABQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAUAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAFAARQBFAEUAAAABFAEFAQUAAARQAABFAAAAAAAAAQUAABFAAABFARQAABBQAABFAQUARQAAAAAAAAAAAAEUAAAAAQUBFAAAAAEUAAAAAAAEUAAARQBFAAAAARQARQAAAAEUAAAAAQUAAAAAAAAAABFAEFAAAEUAABFAAABFAAAAAAAAAEUAAAABSFEEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEIUBBQEFAQUBBQEFAQUBIFAQUBBQEFAQhQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBBQEFAQUBIFAQUBBQEFAQUBBQEIUBBQEFAQUBBQEFAQUBBQEFAQUBBQEIUBBQEgUBBQEFASBQEFASBQEFAQUBIFAQUBBQEFAQUBBQEFAQhQEFAQUBBQEFASBQEIUBRUQAAIFASBUAgFBAUEFQAVAAUEFQAVARRQQFBBQEBQQUBAUER6QAFBBUAAAFQCAUEBQQWEAFAQhUAgAAACBUABQQAAFBBYQAUgEBQSBUAFIBAUEBQSAAEVQSAUEIAAVACAABQQAAAAUBCABFVABUABQQVAAABUAAAAAFQAUBAABUAFQAhQEFQAUBIFQBFAAUEBQSBUAFAQUBAUEghQEgVABQEBQQFBUUFABEIUFQUBFAEFAEUARQEFAEUBBSAAAEUgEUARQBIUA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hQo44wQ7UKFHHGCHahQo44wQ7UKFHHehTppp0U6c9PeWahRpoU6KJZqdFOmnj6KdFEs1OijTQoUSzU6KNNOihRLNTop000KdFEs1OijTTop0USzU6KNNOinRRLNQo006KdFEs1CjTTop0USzUKNNCnRRLNQo006KdFEs1CjTQoUSzUKNNOihRLNQo006KdFEs1CjTTop0USzUKNNCnRRLNQp000KdFEs1OijTTooUSzUKdNNOihRLNToo006KdFEs1OijTQoUSzUKNNOinRRLNToo00KdFEs1OijTTop0USzUKNNCnRRLNQo006KdFEs1OijTQp0USzUKdNNOihRLNToo00KFEs1CnTTTop0USzUKNNCnRRLNQo006KFEs1CjTTop0USzUKdNNOinRRLNToo00KdFEs1CnTTTooUSzU6KNNOihRLNQp0006KdFEs1CjTTooUSzUKdNNOihRLNQp000KFEs1OijTQoUSzUKNNOihRLNQp000KdFEs1CjTTop0USzUKNNCnRRLNQp000KdFEs1CjTTop0USzUKdNNOinRRLNQo006KdFEs1CjTQoUSzUKNNCnRRLNToo00KdFEs1CjTQoUSzUKdNNCnRRLNQo00KdFEs1CnTTTop0USzUKNNChRLNQo006KFEs1CnTTQoUSzUKdNNOinRRLNQo00KFEs1OijTTop0USzUKNNChRLNQp0006KdFEs1CnTTQp0USzUKNNChRLNTop000KdFEs1CjTQp0USzUKNNOihRLNQo006KdFEs1OijTQoUSzUKdNNCnRRLPRKNNCnRRLNQo006KFEs1OijTQoUSzUKNNCnRRLNQp0006KdFEs1CjTTop0US006KdNNCjlp0wzU6KdNNChRDNQo00KFEM1OijTQoUQzUKdNNChRDNTop000KFEM1CnTTQoUQzUKNNChZDNToo00KFEM1OijTQoUQzU6KNNChRDNQo00KFEM1OinTTQoUQzUKdNNChRDNQo00KFEs1OijTQoUQzU6KNNChRDNToo00KFkM1OinTTQoUQzU6KdNNChRDNQo00KFEM1OinTTQoUQzUKNNChRDNTop000KFEM1OinTTQoUQzUKNNChRDNQp000KFEM1OinTTQoUQzU6KdNNChRDNQp000KFEM1CnTTQoUQzUKdNNChRDNTop000KFEM1CjTQoUQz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AogCiAKIAogCiSSCiEgogCiAKJICiAKJJIKIAogCiAKIAohIKCSCiAKCSCiEgogCiAKIAokgJIgCiAKIAogCyIAskoAsiALIgCiAKSgCyISCiEgsiALIgCkoAsiALIgCkoSCiEgogCyISCiAKISCkoApKSApKAKIAogCiSAsiAKShIKJJIKIAogCyISCiSApKEgskoSCkoSCkpJIKIApKALJKSAohILIgCiAKIAsiEgsiEgpKEgsiSAogCiAKJICkoApKAKSgCiAKIAogCkoApKALJKAKISCkpICiSApKSAokgKSgCiAKIAskoAogCkoAohILIgCySgCiAKSgCyISCIAiiAKICqICKIAogAqAoqAiiALIkiqsiCIogCiAKIAogCygAogCiAKIKKIIKIKKIILIhIKIAqACoAKIAogoKggogCiAKIAogCyIAogCyIAsiAKIAogCkoApKAKIAogCiACoApKAqiAiiCqpKCIogCiAKSgCiCiyIAoggpKAKIKKSgCiAKIILKACiAKIKLIgCoCCiAKIAogCygKqiCIqAooggsiCiiCCiAKIAsiAKIAogCiCqkiAyogCggKIAogCkooAgCiAKIAoAAgCiKASAAgCiAKCAsggKIAoICiAKCAoICgACALIgCggKIAogCiAKIoAigCAKIAsiAKIAsiAKAAIAogCiKAAAIAogCiAKIoBKKAIAogCiAKIAsiKAIAogCgACKAIAogCgACKAIoBKAKIAoAAICiAKIAogCggKCAogCggKCAoigCKAIApKAKIoAgCiKACACAKIAoICggKIAogCiAKIAogCiAKIAogCiKAIoAgCiAKIAogCiAKIAogCiAKIAoAAgCiAKIAogCggKCAogCiAKIAoigCAKIAogCiAKIAogCiAKIAoigAgKIAoigCAKIAogCggKIAogCiAKIAogCiAKIAogCiKAIAogCiKAIAoICiAKIAoAAgCiAKAAIAogCiAKCAoICiAKCAogCiAKIACAKIoAICiKAIoAgCgACAKAAAAJICggKIAoAAICggKIAogCiSAoigAACKAIoAAAAAgCiAKCAoigCKACAoICiKAIAoICgACKAIAoICiKACAogCiKACAoICgAAgKIoAICiKAIAoICiKAIAoICiKAIAoAAgCggKIAogCiKAIAogCiAKCAoigCAKAAAAIAoICiKAIAogCiAKIAoICiAAgCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAsiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCggKIAogCiAKIAoigCAKIAogCiAKIoAgCiAKIAogCiAKIACCiiAKIAoigAgKIAoICiAKIAogCiAKIAoAAigCAKCAogCiKAIAoICggKIAogCiKAIAoAAigCAKCAoioAgoogCiKAAAIAoICiAKIAoICiAKCAogCiAKIAoICiAKIAohIKIAogCggKIAoICiAKIAoigAgKIoAICiCCgiiiAKIAoigAgKIAoioAgooICggKIAogCggKIAoigCAKIAoigCAKIACKICAKCKKAgCAKIAogCggKIoAigAACAKIAogCiAKIAoICggKAAIoAgCiAKCAogCiAKCAoAAigCAKIoAigAgKIoAAAigCAKIAogCggKIAoICggKIoAigCKACAoigCAKIoAgCiAKIAoiqACAIoAigAACAKIAogCiSoAigCAKCAogCiKACAoICiKACAogCiKAIKKIqAAAIoAigCAKIAoigggoogCiAKIIKIKKIAogCiAKAAIAogCiAKIAogCiCCiCiiAKIAogCiCCiCiiAKIqAIKKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAoIgsgiiiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAoICiAKIAogCiAKIAogCyCAogAIAogCiAKIoAigCAKIAogCiKAIAoICiKACSCggKIAogCiAKIAogCggKIoAgCggKIAogCiKAIAogCiAKIoAAAAAAAigCKAIoAgCiAKCAoICiAKIAogCiAKIAogCggKIoAgCiEgogCiKAAAIAogCggKIAoAAgCiAKIAoigCKACAogCiAKCAogCiAKIAogCiAKIAogCiAKIAoigCKAIAoiggigCKACAoICiAKIAoICiKAIAoICiAKIAoICiAKIAoigAACKAIoAAAgCiAKIAogCiAKCAoigCAKAAIAoigCAKAACAoAAAAICiKAIoAAAgCiAKIAoICggKIAoigCAKCAoAAICiAKIAogCiAKIAogCiAKIoAgCiAKIoAgCggKIoAAAigAgKIAogCggKIoAICggKCAogCggKCAogCiAAgCiAKIAogCiAKIoAgCiAKIAogCiAKIoAgCiAKIoAgCiAKIAoigCAKIAogCggKIAogCiAKIAogCiAKIAogCiAKIAogCiKAIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAoICiAKIoAigCAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCggKIAogCiAAgCiAKIAokgKICKICqICKICqIAogCiAKIAogCiSAogCiAiiAKICqIAohIKIAogIogKogIogKogIogKogCiAKIAogCiAKIAogCiAiiAqiAKIAogCiAKIAogIogKogIogKogCiAKICKIAogKogCiAKICKICqIAogCiAKICKICqIAogCiAKICKICqISIogKogCiAKIAogCiAKIAogCiAKIAokgKICKICqIAogICAKIAogCiAKIAKgCoAKIAqAAqAKIAogAqAKIAogCiAKIAogCoAKIAogCoEgqACiACoAogCoAKgAogAqAKgAKgCiAKIAogCiAKIAogAqAKIAKgCiEgogCiACoAKgCiACoAKhIKIAogCiAKgAogCiAKIAogCiAKgAogCiAKIAogCiAKIAogCiAKIAKgCiAKIAKgCoAKIAogCiAKIAogCiACoAgAAAAAAAAAAAAACoAAAAAAAAAAAAAKgAAAAAAAAAAAqAAAAAKgAAAqAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAICKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKICqICKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogKogIogCiAKIAogCiAqiAiiAKgAogKogIogKogIogCiAKICqICKIAogKogIogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogKogIogCiAoICKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAqACiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAKIAogCiAL/AAQBRABUAUQBRAFEAUQBRAFEAUQBRAFEAUQBRAFEAUQBRAFEAUQB/9k=';
+const _texLoader = new THREE.TextureLoader();
+const skyTex = _texLoader.load(SKY_IMG);
+if ('colorSpace' in skyTex) skyTex.colorSpace = THREE.SRGBColorSpace;
+const skyMat = new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, depthWrite: false, fog: false });
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(460, 40, 24), skyMat);
+skyDome.rotation.y = Math.PI * 0.42;
 skyDome.frustumCulled = false;
 scene.add(skyDome);
 
 const _whiteRef = new THREE.Color(0xffffff);
+const _skyBase = new THREE.Color(0x87ceeb);      // 白天标准天色：这张图就按它取比例
 function setSkyColor(hex){
   scene.background.setHex(hex);
   const c = new THREE.Color(hex);
-  skyMat.uniforms.cMid.value.copy(c);
-  skyMat.uniforms.cTop.value.copy(c.clone().multiplyScalar(0.52));
-  skyMat.uniforms.cBot.value.copy(c.clone().lerp(_whiteRef, 0.45));
+  let r = Math.min(1.12, c.r / _skyBase.r);
+  let g = Math.min(1.12, c.g / _skyBase.g);
+  let b = Math.min(1.12, c.b / _skyBase.b);
+  // 去饱和一点：保留地图色调，但别把蓝天刷成一整块粉
+  const L = 0.2126*r + 0.7152*g + 0.0722*b;
+  r = L + (r - L) * 0.5; g = L + (g - L) * 0.5; b = L + (b - L) * 0.5;
+  skyMat.color.setRGB(r, g, b);
 }
 
 const camera = new THREE.PerspectiveCamera(68, innerWidth/innerHeight, 0.25, 520);
@@ -1261,10 +1261,12 @@ function applyQuality(){
   }
 }
 
-const hemi = new THREE.HemisphereLight(0xdcf0ff, 0x76855e, 1.18);
+const hemi = new THREE.HemisphereLight(0xdff2ff, 0x86975f, 1.52);
+const ambient = new THREE.AmbientLight(0xffffff, 0.3);
+scene.add(ambient);
 scene.add(hemi);
 
-const sun = new THREE.DirectionalLight(0xfff2d5, 1.7);
+const sun = new THREE.DirectionalLight(0xfff4dc, 2.05);
 sun.position.set(46, 82, 34);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -1445,7 +1447,12 @@ box(2.8, 0.3, 2.8, 0x9aaabb, LOBBY_X + 5.5, 0.15, LOBBY_Z - 5);       // 底部�
 box(2.8, 0.3, 2.8, 0x9aaabb, LOBBY_X + 5.5, 28.15, LOBBY_Z - 5);     // 顶部平台
 
 // 主台地：草皮顶 44×44，侧面分三段土层，外轮廓与草皮齐平，不再有凸出来的褐色大台子
-const grassMat = new THREE.MeshLambertMaterial({color:0x6cbf4a});
+const GRASS_IMG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAgAAAAIACAIAAAB7GkOtAAAGAUlEQVR42u3aMXLCQBBE0bFLu6nuf0rVpjMJgTiCHfV7iYi7Fj4I/TzPU5DqnGMEYl1Vtfc2BIG6u6rWWqYg0Mxc7ysNIPPT3/kn+fz/GgIgkwAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAAIAAACAAAAgCAAAAgAAAIAAACAIAAACAAAAgAAAIAgAAACIAJAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQDgv1zvpbttQSznn9wAOP0kmxkjEBqAc44ViHXftxGI/gWw1jIEsd/9996moCLvfH7/A/AeIPm+v/NP5vn3FBBAeQwUAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAABAAAAQBAAAAQAAAEAAABAEAAABAAAAQAAAEAQAAAEAAABAAAAQBAAAAQAAD+0vVeutsWxHL+yQ3AzBgCn/6Q5gNR5Two1reMZAAAAABJRU5ErkJggg==';
+const grassTex = _texLoader.load(GRASS_IMG);
+grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping;
+grassTex.repeat.set(22, 22);
+if ('colorSpace' in grassTex) grassTex.colorSpace = THREE.SRGBColorSpace;
+const grassMat = new THREE.MeshLambertMaterial({color:0x74c74f, map:grassTex});
 const dirtMat  = new THREE.MeshLambertMaterial({color:0x8d5c34});
 const subSoilMat = new THREE.MeshLambertMaterial({color:0x7c4f2b});
 const rockMat2   = new THREE.MeshLambertMaterial({color:0x6b4425});
@@ -1468,7 +1475,11 @@ addC(0, -3, 0, 44, 6, 44);
 
 // 高地：石砌台地 + 草皮顶 + 侧向台阶（躲海啸用，顺便别那么像一堆土方块）
 const knollSide = new THREE.MeshLambertMaterial({color: 0x9d9484});
-const knollTop  = new THREE.MeshLambertMaterial({color: 0x63ab45});
+const knollTex = _texLoader.load(GRASS_IMG);
+knollTex.wrapS = knollTex.wrapT = THREE.RepeatWrapping;
+knollTex.repeat.set(6, 6);
+if ('colorSpace' in knollTex) knollTex.colorSpace = THREE.SRGBColorSpace;
+const knollTop  = new THREE.MeshLambertMaterial({color: 0x6bbc4b, map: knollTex});
 function knoll(cx, cz, w, d, h1, h2, stairSide){
   const mk = (ww, dd, hh, y) => {
     const m = new THREE.Mesh(new THREE.BoxGeometry(ww, hh, dd), knollSide);
@@ -1800,9 +1811,14 @@ function aFence(x1, z1, x2, z2, color, step, railColor, y0){
   }
   aBox(0.12, 0.14, len, railColor || color, (x1+x2)/2, y0 + 1.28, (z1+z2)/2, {ry: ang});
   aBox(0.12, 0.14, len, railColor || color, (x1+x2)/2, y0 + 0.62, (z1+z2)/2, {ry: ang});
+  // 栅栏挡人：正交的直接给一条细长碰撞，斜的按柱位补
+  if (Math.abs(dz) < 0.6) addC((x1+x2)/2, y0 + 0.85, (z1+z2)/2, len + 0.3, 1.7, 0.34);
+  else if (Math.abs(dx) < 0.6) addC((x1+x2)/2, y0 + 0.85, (z1+z2)/2, 0.34, 1.7, len + 0.3);
+  else for (let i = 0; i <= n; i++) addC(x1 + dx*i/n, y0 + 0.75, z1 + dz*i/n, 0.36, 1.5, 0.36);
 }
 
 function aLamp(x, z, poleColor, lightColor){
+  addC(x, 2.6, z, 0.4, 5.2, 0.4);
   const p = poleColor === undefined ? 0x3d4450 : poleColor;
   const l = lightColor === undefined ? 0xffe6a8 : lightColor;
   aBox(0.55, 0.3, 0.55, 0x2b3038, x, 0.15, z);
@@ -1814,6 +1830,7 @@ function aLamp(x, z, poleColor, lightColor){
 
 function aCrate(x, z, s, color, ry, y0){
   s = s || 1; y0 = y0 || 0;
+  addC(x, y0 + s/2, z, s*1.04, s, s*1.04);
   aBox(s, s, s, color || 0xa9773f, x, y0 + s/2, z, {ry: ry || 0});
   const t = 0.06;
   aBox(s*1.01, t*2, s*1.01, 0x7d5528, x, y0 + s*0.72, z, {ry: ry || 0, cast: false});
@@ -1851,6 +1868,7 @@ function aCar(x, z, ry, color, y0){
 
 function aBarrel(x, z, color, y0){
   y0 = y0 || 0;
+  addC(x, y0 + 0.55, z, 0.96, 1.1, 0.96);
   const m = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 1.1, 10), mat(color || 0x3f7a4a));
   m.position.set(x, y0 + 0.55, z); m.castShadow = true; m.receiveShadow = true;
   scene.add(m); addMapObj(m);
@@ -1881,6 +1899,7 @@ function aBench(x, z, ry, y0){
 
 function aPlanter(x, z, r, leafColor, y0){
   y0 = y0 || 0;
+  addC(x, y0 + 0.4, z, r*2, 0.8, r*2);
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(r, r*0.86, 0.7, 8), mat(0x9a8f80));
   pot.position.set(x, y0 + 0.35, z); pot.castShadow = true; pot.receiveShadow = true;
   scene.add(pot); addMapObj(pot);
@@ -1988,6 +2007,141 @@ function aTractor(x, z, ry){
 }
 
 /* ---------- 住宅：地基 / 角柱 / 檐口 / 窗 / 门 / 双坡顶 / 烟囱 ---------- */
+/* ---------- 室内家具（v16：屋里别只是个空盒子） ---------- */
+function aShelf(x, z, ry, W, y0){
+  y0 = y0 || 0; W = W || 2.2; ry = ry || 0;
+  const D = 0.5, H = 2.0, c = 0x8f6f4b;
+  const cs = Math.cos(ry), sn = Math.sin(ry);
+  const ox = (d) => x + cs * d, oz = (d) => z - sn * d;
+  for (const sx of [-W/2 + 0.08, W/2 - 0.08]) aBox(0.1, H, D, c, ox(sx), y0 + H/2, oz(sx), {ry});
+  for (let i = 0; i < 3; i++) aBox(W, 0.08, D, i % 2 ? 0xa98457 : 0x9c7a50, x, y0 + 0.16 + i*0.66, z, {ry});
+  aBox(W, H*0.92, 0.05, 0x7a6247, ox(0), y0 + H*0.46, oz(0) - D/2 + 0.02, {ry, cast: false});
+  for (let i = 0; i < 3; i++) aBox(0.34, 0.34, 0.3, [0xcf7a4a, 0x5f8fb0, 0x9ab05a][i], ox(-W*0.3 + i*W*0.3), y0 + 0.4 + (i%2)*0.66, z, {ry, cast: false});
+  addC(x, y0 + H/2, z, W, H, D + 0.12);
+}
+function aDesk(x, z, ry, y0){
+  y0 = y0 || 0; ry = ry || 0;
+  const W = 1.9, D = 0.85, H = 0.76;
+  aBox(W, 0.09, D, 0x9a7449, x, y0 + H, z, {ry});
+  for (const sx of [-W/2 + 0.1, W/2 - 0.1]) for (const sz of [-D/2 + 0.1, D/2 - 0.1])
+    aBox(0.09, H, 0.09, 0x6f5334, x + Math.cos(ry)*sx + Math.sin(ry)*sz, y0 + H/2, z - Math.sin(ry)*sx + Math.cos(ry)*sz);
+  aBox(W*0.5, 0.22, D*0.9, 0x8a6741, x, y0 + H - 0.16, z, {ry, cast: false});          // 抽屉
+  aBox(0.26, 0.02, 0.2, 0xefe8d6, x + 0.45*Math.cos(ry), y0 + H + 0.06, z - 0.45*Math.sin(ry), {ry, cast: false});
+  aBox(0.12, 0.16, 0.12, 0x6a7f8e, x - 0.55*Math.cos(ry), y0 + H + 0.12, z + 0.55*Math.sin(ry), {ry, cast: false});
+  addC(x, y0 + 0.4, z, W, 0.8, D);
+}
+function aChair(x, z, ry, y0){
+  y0 = y0 || 0; ry = ry || 0;
+  aBox(0.62, 0.1, 0.6, 0x8a5f3e, x, y0 + 0.46, z, {ry});
+  aBox(0.62, 0.55, 0.09, 0x7d5537, x + Math.sin(ry)*0.26, y0 + 0.75, z + Math.cos(ry)*0.26, {ry});
+  for (const sx of [-0.24, 0.24]) for (const sz of [-0.24, 0.24])
+    aBox(0.07, 0.46, 0.07, 0x5f452c, x + Math.cos(ry)*sx + Math.sin(ry)*sz, y0 + 0.23, z - Math.sin(ry)*sx + Math.cos(ry)*sz);
+  addC(x, y0 + 0.35, z, 0.7, 0.7, 0.7);
+}
+function aSofa(x, z, ry, color, y0){
+  y0 = y0 || 0; ry = ry || 0; color = color || 0x7a5f6b;
+  aBox(2.3, 0.42, 0.95, color, x, y0 + 0.36, z, {ry});
+  aBox(2.3, 0.62, 0.24, color, x + Math.sin(ry)*0.42, y0 + 0.72, z + Math.cos(ry)*0.42, {ry});
+  for (const sx of [-1.05, 1.05]) aBox(0.24, 0.6, 0.95, color, x + Math.cos(ry)*sx, y0 + 0.5, z - Math.sin(ry)*sx, {ry});
+  for (const sx of [-0.55, 0.55]) aBox(0.7, 0.16, 0.72, 0xcfc2c6, x + Math.cos(ry)*sx, y0 + 0.62, z - Math.sin(ry)*0.04, {ry, cast: false});
+  addC(x, y0 + 0.4, z, 2.4, 0.85, 1.1);
+}
+function aBed(x, z, ry, y0){
+  y0 = y0 || 0; ry = ry || 0;
+  aBox(1.34, 0.36, 1.95, 0x7d5636, x, y0 + 0.26, z, {ry});
+  aBox(1.26, 0.2, 1.86, 0xe8e2d2, x, y0 + 0.52, z, {ry, cast: false});
+  aBox(1.28, 0.14, 1.1, 0x8a5446, x, y0 + 0.64, z - Math.cos(ry)*0.36, {ry, cast: false});
+  aBox(0.8, 0.16, 0.36, 0xfffaf0, x, y0 + 0.66, z + Math.cos(ry)*0.72, {ry, cast: false});
+  aBox(1.36, 0.8, 0.1, 0x6b4a2f, x + Math.sin(ry)*1.0, y0 + 0.72, z + Math.cos(ry)*1.0, {ry});
+  addC(x, y0 + 0.36, z, 1.44, 0.8, 2.05);
+}
+function aCabinet(x, z, ry, y0){
+  y0 = y0 || 0; ry = ry || 0;
+  aBox(1.2, 1.5, 0.5, 0x9a7a54, x, y0 + 0.75, z, {ry});
+  aBox(1.26, 0.08, 0.54, 0x7a5f40, x, y0 + 1.52, z, {ry, cast: false});
+  aBox(0.06, 0.3, 0.06, 0x5f452c, x + 0.28*Math.cos(ry), y0 + 0.85, z - 0.26*Math.sin(ry), {ry, cast: false});
+  aBox(0.06, 0.3, 0.06, 0x5f452c, x - 0.28*Math.cos(ry), y0 + 0.85, z + 0.26*Math.sin(ry), {ry, cast: false});
+  aBox(0.34, 0.42, 0.34, 0xd8b06a, x + 0.2*Math.cos(ry), y0 + 1.78, z - 0.2*Math.sin(ry), {cast: false}); // 台灯
+  addC(x, y0 + 0.75, z, 1.3, 1.5, 0.6);
+}
+function aPicture(x, y, z, ry, w, h, color){
+  w = w || 1.1; h = h || 0.8;
+  aBox(w, h, 0.06, 0x6b5334, x, y, z, {ry, cast: false});
+  aBox(w - 0.16, h - 0.16, 0.03, color || 0x86a7b8, x + Math.sin(ry)*0.03, y, z + Math.cos(ry)*0.03, {ry, cast: false});
+}
+function aRug(x, z, w, d, color, y0){
+  aBox(w, 0.03, d, color || 0x9a6a52, x, (y0 || 0) + 0.05, z, {cast: false});
+}
+function aPlantPot(x, z, y0){ aPlanter(x, z, 0.45, 0x4f9a3c, y0 || 0); }
+
+/* 一道带门洞的内墙，把大屋分成两间 */
+function roomWall(cx, cz, w, d, base, h, doorAt){
+  const T = 0.26, z = cz - d * 0.28, half = h * 0.9;
+  const x0 = cx - w/2 + 0.55, x1 = cx + w/2 - 0.55;
+  const gw = 1.5, gx = doorAt === undefined ? x1 - 1.2 : doorAt;
+  const seg = (a, b) => {
+    if (b - a < 0.3) return;
+    aBox(b - a, half, T, 0xcdc5b6, (a + b)/2, base + half/2, z);
+    aBox(b - a, 0.1, T + 0.1, 0x8d8478, (a + b)/2, base + half - 0.05, z, {cast: false});
+    aBox(b - a, 0.16, T + 0.08, 0x9a9184, (a + b)/2, base + 0.08, z, {cast: false});
+    addC((a + b)/2, base + half/2, z, b - a, half, T);
+  };
+  seg(x0, gx - gw/2);
+  seg(gx + gw/2, x1);
+  aBox(0.14, half, T + 0.12, 0x8d8478, gx - gw/2, base + half/2, z);
+  aBox(0.14, half, T + 0.12, 0x8d8478, gx + gw/2, base + half/2, z);
+  aBox(gw + 0.28, 0.2, T + 0.12, 0x8d8478, gx, base + half - 0.1, z, {cast: false});
+  addC(gx - gw/2, base + half/2, z, 0.16, half, T);
+  addC(gx + gw/2, base + half/2, z, 0.16, half, T);
+}
+
+/* 按房间类型摆一套东西 */
+function fillRoom(cx, cz, w, d, base, h, style){
+  const X = (k) => cx + w * k, Z = (k) => cz + d * k;
+  const y0 = base + 0.06;
+  if (style === 'factory'){
+    aShelf(X(-0.28), Z(-0.36), 0, 2.6, y0);
+    aShelf(X(-0.28), Z(-0.16), 0, 2.2, y0);
+    aCrate(X(0.26), Z(-0.34), 1.0, 0x8a6b3a, 0.4);
+    aCrate(X(0.26), Z(-0.22), 0.8, 0x7d6035, 0.9);
+    aBarrel(X(-0.34), Z(0.16), 0x8a4a2a);
+    aBarrel(X(-0.28), Z(0.22), 0x3f6a4a);
+    aDesk(X(0.24), Z(0.16), Math.PI, y0);
+    aChair(X(0.24), Z(0.05), 0, y0);
+    aPicture(X(-0.45), base + 2.6, Z(-0.02), Math.PI/2, 1.4, 1.0, 0x7f9a6a);
+    aPicture(X(-0.45), base + 2.6, Z(0.14), Math.PI/2, 1.4, 1.0, 0xa87f6a);
+  } else if (style === 'control'){
+    for (let i = 0; i < 3; i++) aBox(0.9, 0.6, 0.1, 0x9fd6ff, X(-0.16 + i*0.16), base + 1.9, Z(-0.4), {cast: false});
+    aBox(3.2, 1.0, 0.5, 0x2b3f5c, X(0), base + 0.5, Z(-0.4));
+    addC(X(0), base + 0.5, Z(-0.4), 3.2, 1.0, 0.5);
+    aDesk(X(-0.14), Z(0.02), Math.PI, y0); aChair(X(-0.14), Z(-0.1), 0, y0);
+    aDesk(X(0.16), Z(0.02), Math.PI, y0);  aChair(X(0.16), Z(-0.1), 0, y0);
+    aCabinet(X(0.36), Z(0.24), -Math.PI/2, y0);
+    aPlantPot(X(-0.38), Z(0.28), y0);
+    aRug(X(0), Z(0.06), 3.2, 2.4, 0x4a5a6e, y0);
+  } else if (style === 'lobby'){
+    aSofa(X(0.3), Z(0.2), Math.PI, 0x6f5a52, y0);
+    aBox(1.5, 0.34, 0.9, 0x9a7a54, X(0.3), y0 + 0.32, Z(0.02)); addC(X(0.3), y0 + 0.32, Z(0.02), 1.5, 0.34, 0.9);
+    aBox(0.5, 0.08, 0.2, 0x6f8f6a, X(0.3), y0 + 0.52, Z(0.02), {cast: false});
+    aShelf(X(0.42), Z(-0.16), -Math.PI/2, 2.4, y0);
+    aCabinet(X(-0.42), Z(0.24), Math.PI/2, y0);
+    aPlantPot(X(-0.4), Z(-0.3), y0);
+    aPlantPot(X(0.05), Z(0.34), y0);
+    aRug(X(0.28), Z(0.14), 3.4, 2.6, 0x8a6a5c, y0);
+    aPicture(X(0), base + 2.4, Z(-0.4), 0, 2.2, 1.2, 0x7f9bb0);
+  } else if (style === 'home'){
+    const two = h > 6;
+    aBed(X(0.3), Z(-0.26), 0, y0);
+    aCabinet(X(-0.34), Z(-0.3), 0, y0);
+    aDesk(X(-0.26), Z(0.12), Math.PI/2, y0);
+    aChair(X(-0.12), Z(0.12), -Math.PI/2, y0);
+    aRug(X(0), Z(0.14), 2.6, 2.0, 0x9a6a52, y0);
+    aPlantPot(X(0.34), Z(0.3), y0);
+    aPicture(X(0), base + (two ? 2.2 : 2.0), Z(-0.46), 0, 1.2, 0.8, 0x9ab0c0);
+    aPicture(X(-0.46), base + 1.9, Z(0.1), Math.PI/2, 0.9, 0.7, 0xc0906a);
+  }
+}
+
 function mapHouse(cx, cz, w, d, wallColor, roofColor, opt){
   opt = opt || {};
   const H = opt.h || 5.4;                 // 墙高
@@ -2083,6 +2237,13 @@ function mapHouse(cx, cz, w, d, wallColor, roofColor, opt){
   // 靠边的箱子 / 木桶
   aCrate(cx + iw*0.3, cz - id*0.28, 0.85, 0x8a6b3a, 0.35);
   if (iw > 4.2) aBarrel(cx + iw*0.34, cz + id*0.16, 0x9a5a2a);
+  // 桌椅、柜子、挂画、地毯：屋子别一眼看空
+  aDesk(cx - iw*0.2, cz + id*0.06, 0, base);
+  aChair(cx - iw*0.2, cz + id*0.22, Math.PI, base);
+  aCabinet(cx + iw*0.36, cz - id*0.34, -Math.PI/2, base);
+  aRug(cx, cz + id*0.08, Math.min(2.6, iw*0.6), Math.min(2.0, id*0.5), opt.rug || 0xa2705a, base);
+  aPicture(cx, base + H*0.62, cz - hd + T + 0.12, 0, 1.1, 0.75, 0x8fa8bc);
+  if (iw > 5) aPlantPot(cx - iw*0.42, cz + id*0.3, base);
 
   // 室内灯具：吸顶灯板 + 一盏暖光（低画质下只留灯板，省性能）
   const lampY = eaveY - 0.42;
@@ -2307,6 +2468,7 @@ function decorateTerrace(kind){
       hay.rotation.z = Math.PI/2;
       hay.position.set(xA - 2.2, yA + 1.15, zA - 1.6 + i*2.0);
       hay.castShadow = true; scene.add(hay); addMapObj(hay);
+      addC(hay.position.x, hay.position.y, hay.position.z, 2.0, 2.2, 2.2);
     }
     aFence(xA - 3.4, zA - 3.4, xA - 3.4, zA + 3.4, 0xd8c9a6, 1.0, 0xe8dcc0, yA);
   } else if (kind === 'station'){
@@ -2383,6 +2545,7 @@ function buildSunnyRanch(){
     const hay = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.2, 10), mat(0xe0bd5a));
     hay.position.set(hx, 1.1, hz); hay.rotation.z = Math.PI/2; hay.castShadow = true;
     scene.add(hay); addMapObj(hay);
+    addC(hx, 1.1, hz, 2.3, 2.6, 2.6);
     addC(hx, 1.1, hz, 2.2, 2.4, 2.4);
   }
 
@@ -2412,6 +2575,7 @@ function buildSunnyRanch(){
     const hay2 = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 1.7, 10), mat(0xe0bd5a));
     hay2.rotation.z = Math.PI/2; hay2.position.set(hx, 0.95, hz); hay2.castShadow = true;
     scene.add(hay2); addMapObj(hay2);
+    addC(hx, 0.95, hz, 1.8, 2.1, 2.1);
   }
   // 农场土路：门前路 → 横向主道 → 拐向水井/谷仓
   mapBox(1.8, 0.07, 6, 0xc0ad86, -8.4, 0, 14.6, false);
@@ -2466,6 +2630,9 @@ function buildDevastationStation(){
   }
   aCrate(-6.5, 2.6, 1.0, 0x8a6b3a, 0.6);
   aBarrel(-4.6, 3.0, 0x9a5a2a);
+  // 后部隔出一间料具间，前面摆工作台
+  roomWall(-4, -1, 18, 12, 0.06, 8.4, 2.6);
+  fillRoom(-4, -1, 18, 12, 0.06, 8.4, 'factory');
   addC(-11, 11.2, -1, 8.5, 5.3, 7.5);
 
   // 烟囱
@@ -2622,8 +2789,15 @@ function buildLaunchLand(){
   for (let i = 0; i < 3; i++) aWindow(-13.6 + i*2.6, 9.4, 14.1, 1.5, 1.3, 0, 0x7fc4e8, 0x24405f);
   aBox(0.16, 4.0, 0.16, 0xaab2bd, -13, 13.8, 10);
   addC(-11, 9, 10, 9, 5.2, 8);
-  // 控制室内：操作台、机柜
+  // 控制室内：操作台、机柜 + 值班桌/书架
   aBox(3.4, 1.0, 0.9, 0x2b3f5c, -13.4, 0.9, 6.6); addC(-13.4, 0.9, 6.6, 3.4, 1.0, 0.9);
+  aDesk(-12.6, 10.6, 0, 0.42); aChair(-12.6, 11.7, Math.PI, 0.42);
+  aDesk(-8.4, 10.6, 0, 0.42);  aChair(-8.4, 11.7, Math.PI, 0.42);
+  aShelf(-16.4, 11.6, Math.PI/2, 2.2, 0.42);
+  aShelf(-5.6, 11.6, -Math.PI/2, 2.2, 0.42);
+  aPlantPot(-5.4, 8.4, 0.42);
+  aRug(-10.5, 11.2, 4.2, 2.6, 0x3f4f63, 0.42);
+  aPicture(-11, 2.6, 5.55, 0, 2.4, 1.3, 0x6f93b0);
   aBox(3.0, 0.12, 0.7, 0x9fdcff, -13.4, 1.44, 6.6, {cast: false});
   aBox(1.1, 2.1, 0.8, 0x263850, -6.4, 1.45, 6.6); addC(-6.4, 1.45, 6.6, 1.1, 2.1, 0.8);
 
@@ -2727,10 +2901,11 @@ function buildGlassOffice(){
   aBox(5.0, 0.06, 2.0, 0x8a8478, -9, 0.06, 15.0, {cast: false}); // 门前地垫
   // 大堂内：前台、沙发、柱
   aBox(3.2, 1.1, 1.0, 0x7a6a54, -13.5, 0.6, 8.0); addC(-13.5, 0.6, 8.0, 3.2, 1.1, 1.0);
+  fillRoom(-9, 10, 16, 8, 0.02, 6, 'lobby');
   aBox(3.0, 0.1, 0.9, 0xc9b58e, -13.5, 1.18, 8.0, {cast: false});
   aBox(2.2, 0.7, 0.9, 0x8a5f4a, -5.0, 0.4, 6.9); aBox(2.2, 0.5, 0.3, 0x8a5f4a, -5.0, 0.95, 6.6); addC(-5.0, 0.4, 6.9, 2.2, 0.9, 1.0);
 
-  for (let i = 0; i < 4; i++) aPlanter(-14.5 + i*3.6, 10, 0.85, 0x4f9a3c);
+  for (let i = 0; i < 2; i++) aPlanter(-14.6 + i*10.6, 12.6, 0.55, 0x4f9a3c);
 
   // 空中连廊
   aBox(6.5, 1.5, 3.0, 0x7fa8bd, 7.8, 16.2, -2.5);
@@ -3518,42 +3693,54 @@ const ITEM_TINT = [0x7ef07a, 0xff6b5b, 0xff9ec4];
 
 function buildItemMesh(type){
   const g = new THREE.Group();
-  if (type === 0){                        // 一捆草药
-    for (let i = 0; i < 9; i++){
-      const a = i * Math.PI * 2 / 9, h = 0.46 + (i % 3) * 0.1;
-      const lf = new THREE.Mesh(new THREE.BoxGeometry(0.075, h, 0.16), mat(i % 2 ? 0x7ed44f : 0x46a83c));
-      lf.position.set(Math.cos(a) * 0.08, h / 2 + 0.04, Math.sin(a) * 0.08);
-      lf.rotation.y = a; lf.rotation.z = Math.cos(a) * 0.42; lf.rotation.x = -Math.sin(a) * 0.42;
+  if (type === 0){                        // 一捆草药：五片宽叶向外斜张 + 顶上小花 + 束带
+    const LEAF = [0x53b646, 0x6ecd52, 0x45a03c, 0x76d95c, 0x4aa93f];
+    for (let i = 0; i < 5; i++){
+      const a = i * Math.PI * 2 / 5 + 0.35, h = 0.5 + (i % 2) * 0.12, w = 0.13;
+      const lf = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.05), mat(LEAF[i]));
+      lf.geometry.translate(0, h / 2, 0);
+      lf.position.set(Math.cos(a) * 0.07, 0.12, Math.sin(a) * 0.07);
+      lf.rotation.y = -a;
+      lf.rotation.z = Math.cos(a) * 0.5;
+      lf.rotation.x = -Math.sin(a) * 0.5;
       lf.castShadow = true; g.add(lf);
     }
     for (let i = 0; i < 3; i++){          // 顶上的小花
-      const a = i * 2.1;
-      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.052, 6, 5), mat(0xf2e06a));
-      fl.position.set(Math.cos(a) * 0.15, 0.56 + i * 0.05, Math.sin(a) * 0.15);
-      g.add(fl);
+      const a = i * 2.09 + 0.8;
+      const fl = new THREE.Mesh(new THREE.SphereGeometry(0.058, 7, 6), mat(0xf5e070));
+      fl.position.set(Math.cos(a) * 0.09, 0.64 + (i % 2) * 0.06, Math.sin(a) * 0.09);
+      fl.castShadow = true; g.add(fl);
     }
-    const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.12, 0.15, 8), mat(0x8a6a3a));
-    tie.position.y = 0.1; tie.castShadow = true; g.add(tie);
-    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.05, 8), mat(0xe0b455));
-    band.position.y = 0.1; g.add(band);
-  } else if (type === 1){                 // 苹果
-    const body = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 12), mat(0xd2382c));
-    body.scale.set(1, 0.92, 1); body.position.y = 0.26; body.castShadow = true; g.add(body);
-    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), mat2emP(0xff7a6a));
-    hl.position.set(-0.09, 0.35, 0.09); g.add(hl);
-    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.03, 0.14, 6), mat(0x6b4a2a));
-    stem.position.y = 0.5; g.add(stem);
-    const lf = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.02, 0.1), mat(0x4fa83a));
-    lf.position.set(0.1, 0.53, 0.02); lf.rotation.z = -0.4; g.add(lf);
-  } else {                                // 气球
-    const b = new THREE.Mesh(new THREE.SphereGeometry(0.25, 14, 12), mat(0xe8618d));
-    b.scale.set(1, 1.22, 1); b.position.y = 0.74; b.castShadow = true; g.add(b);
-    const knot = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.1, 7), mat(0xc7466f));
-    knot.position.y = 0.46; knot.rotation.x = Math.PI; g.add(knot);
-    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.42, 4), mat(0xe8e4d8));
-    line.position.y = 0.2; g.add(line);
-    const wt = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.1, 0.17), mat(0x7a6a58));
+    const tie = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.1, 0.14, 8), mat(0x8a6a3a));
+    tie.position.y = 0.16; tie.castShadow = true; g.add(tie);
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(0.098, 0.098, 0.045, 8), mat(0xe8c15c));
+    band.position.y = 0.16; g.add(band);
+  } else if (type === 1){                 // 苹果：压扁的球体 + 凹顶 + 梗 + 斜出的叶
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.27, 16, 12), mat(0xc93a2c));
+    body.scale.set(1.06, 0.9, 1.06); body.position.y = 0.27; body.castShadow = true; g.add(body);
+    const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.145, 12, 10), mat(0xb32e22));
+    lobe.position.set(0, 0.45, 0); lobe.scale.set(1, 0.42, 1); g.add(lobe);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.075, 8, 6), mat2emP(0xff8f7e));
+    hl.scale.set(1.5, 1, 1); hl.position.set(-0.13, 0.34, 0.11); g.add(hl);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.028, 0.15, 6), mat(0x5d3f24));
+    stem.position.y = 0.5; stem.rotation.z = 0.12; g.add(stem);
+    const lf = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.022, 0.11), mat(0x4fa83a));
+    lf.position.set(0.11, 0.55, 0.03); lf.rotation.z = -0.5; lf.rotation.y = 0.35; g.add(lf);
+    const lf2 = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.018, 0.07), mat(0x63bf47));
+    lf2.position.set(0.1, 0.56, 0.03); lf2.rotation.z = -0.42; lf2.rotation.y = 0.35; g.add(lf2);
+  } else {                                // 气球：系在配重块上的气球
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.235, 16, 14), mat(0xe0506a));
+    b.scale.set(1, 1.1, 1); b.position.y = 0.82; b.castShadow = true; g.add(b);
+    const hl = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), mat2emP(0xffc6d2));
+    hl.scale.set(0.85, 1.05, 0.6); hl.position.set(-0.095, 0.9, 0.115); g.add(hl);
+    const knot = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.11, 6), mat(0xb63a54));
+    knot.position.y = 0.58; knot.rotation.x = Math.PI; g.add(knot);
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 5), mat(0xf7f4e8));
+    line.position.y = 0.3; g.add(line);
+    const wt = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.16), mat(0x6f6052));
     wt.position.y = 0.02; wt.castShadow = true; g.add(wt);
+    const band = new THREE.Mesh(new THREE.BoxGeometry(0.175, 0.025, 0.175), mat(0x9a8b7a));
+    band.position.y = 0.065; g.add(band);
   }
   g.scale.setScalar(1.25);
   return g;
@@ -4830,6 +5017,17 @@ function updateNpcDeathParticles(dt) {
   }
 }
 
+/* NPC 是否撞到实体（墙、机床、箱子…）：怕它穿模，就走位改道 */
+function npcBlocked(x, y, z){
+  for (let i = 0; i < colliders.length; i++){
+    const c = colliders[i];
+    if (x > c.minX - 0.42 && x < c.maxX + 0.42 &&
+        z > c.minZ - 0.42 && z < c.maxZ + 0.42 &&
+        y + 1.35 > c.minY && y + 0.12 < c.maxY) return true;
+  }
+  return false;
+}
+
 function updateNpcs(dt){
   // 客机：机器人位置由房主广播，本地不跑寻路逻辑，避免各端看到不同的人
   if (NET.on && !NET.host && NET.npcData){
@@ -4879,8 +5077,23 @@ function updateNpcs(dt){
       if (G.state === 'disaster') {
         sp = (G.disasterType === 'meteor' || G.disasterType === 'sandstorm') ? 7 : 6.2;
       }
-      n.pos.x += to.x * sp * dt;
-      n.pos.z += to.z * sp * dt;
+      const nx = n.pos.x + to.x * sp * dt, nz = n.pos.z + to.z * sp * dt;
+      if (npcBlocked(nx, n.pos.y, nz)){
+        // 撞墙了：换个方向绕过去，别直接穿进屋里
+        const a = Math.atan2(to.x, to.z) + (Math.random() < 0.5 ? 1 : -1) * rnd(1.1, 2.0);
+        n.target.set(
+          clamp(n.pos.x + Math.sin(a) * 9, -19, 19), 0,
+          clamp(n.pos.z + Math.cos(a) * 9, -19, 19)
+        );
+        n.wait = rnd(0.15, 0.5);
+        if (G.state === 'disaster'){
+          const ft = npcFleeTarget(n);
+          if (ft && !npcBlocked(ft.x, n.pos.y, ft.z)) n.target.set(ft.x, 0, ft.z);
+        }
+      } else {
+        n.pos.x = nx;
+        n.pos.z = nz;
+      }
       n.group.rotation.y = Math.atan2(to.x, to.z);
 
       n.animT += dt * sp * 1.1;
@@ -4963,7 +5176,8 @@ const voteState = {
   votes: [0, 0, 0],
   myVote: -1,
   t: 0,
-  dur: 10
+  dur: 5,
+  resultMapIdx: null
 };
 
 let camYaw = Math.PI, camPitch = 0.2;
@@ -5019,8 +5233,11 @@ function setState(s, src){
       // 联机：沿用房主选定的地图
       G.mapIdx = src.mapIdx;
       G.mapName = MAP_DEFS[G.mapIdx].name;
-    } else if (!voteState.active && voteState.options.length > 0 && G.round > 1){
-      // already set by closeVotePanel
+    } else if (voteState.resultMapIdx != null){
+      // 本轮投票胜出的地图（用完清掉，避免下一局沿用旧结果）
+      G.mapIdx = voteState.resultMapIdx;
+      voteState.resultMapIdx = null;
+      G.mapName = MAP_DEFS[G.mapIdx].name;
     } else {
       G.mapIdx = rndi(0, MAP_DEFS.length - 1);
       G.mapName = MAP_DEFS[G.mapIdx].name;
@@ -5037,7 +5254,7 @@ function setState(s, src){
     const md = MAP_DEFS[G.mapIdx];
     setSkyColor(md.sky); scene.fog.color.setHex(md.fog);
     scene.fog.near = md.fogNear; scene.fog.far = md.fogFar;
-    sun.intensity = Math.max(1.15, md.sunI); hemi.intensity = Math.max(0.9, md.hemiI);
+    sun.intensity = Math.max(2.3, md.sunI * 1.85); hemi.intensity = Math.max(1.62, md.hemiI * 1.7);
     setTip('大厅等待 · 【' + G.mapName + '】\n' + LOBBY_TIME + '秒后传送');
     // 传送到大厅观光塔顶（直接站在台面，不从高处砸下来）
     placePlayer(TOWER.x, TOWER.z, true);
@@ -5109,12 +5326,13 @@ function setState(s, src){
     setTip('结算中，下一回合即将开始');
     showBanner('回合结束', 1200);
     // 结算时显示投票面板
-    setTimeout(() => { if(G.state === 'result') openVotePanel(); }, 1500);
+    setTimeout(() => { if(G.state === 'result') openVotePanel(); }, 900);
     setTimeout(() => showResultPanel(!player.dead), 400);
   }
 }
 
 function skipPhase(){
+  if (G.state === 'result' && voteState.active) closeVotePanel();
   if (G.state === 'lobby') setState('prep');
   else if (G.state === 'prep') setState('disaster');
   else if (G.state === 'disaster'){ if (G.instance) G.instance.t = G.instance.dur + 0.2; }
@@ -5186,7 +5404,7 @@ function updateGame(dt){
   else if (G.state === 'result'){
     const rcEl = document.getElementById('rcCountdown');
     if (rcEl) rcEl.textContent = Math.max(0, Math.ceil(RESULT_TIME - G.t));
-    if (G.t > RESULT_TIME) setState('lobby');
+    if (G.t > RESULT_TIME && !voteState.active) setState('lobby');
   }
 }
 
@@ -5577,8 +5795,17 @@ function openVotePanel(){
   voteState.myVote = -1;
   voteState.t = 0;
   voteState.active = true;
-  // NPC 随机投票
-  setTimeout(() => { for(let i=0;i<4;i++) { const v=rndi(0,2); voteState.votes[v]++; renderVotePanel(); } }, 1200 + Math.random()*1500);
+  // NPC 逐票投出：多数会跟着你选，偶尔唱反调
+  for (let i = 0; i < 4; i++){
+    setTimeout(() => {
+      if (!voteState.active) return;
+      let v;
+      if (voteState.myVote >= 0 && Math.random() < 0.66) v = voteState.myVote;
+      else v = rndi(0, voteState.options.length - 1);
+      voteState.votes[v]++;
+      renderVotePanel();
+    }, 2100 + i * 520 + Math.random() * 220);
+  }
 
   const grid = document.getElementById('voteGrid');
   grid.innerHTML = '';
@@ -5598,6 +5825,7 @@ function openVotePanel(){
     grid.appendChild(card);
   });
   document.getElementById('votePanel').style.display = 'flex';
+  hideResultPanel();   // 投票期间先收起结算榜，避免两层卡片叠在一起
 }
 
 function renderVotePanel(){
@@ -5612,12 +5840,32 @@ function renderVotePanel(){
 }
 
 function closeVotePanel(pickIdx){
+  if (!voteState.active && voteState.options.length === 0) return;
   voteState.active = false;
+  voteState.t = voteState.dur;
   document.getElementById('votePanel').style.display = 'none';
-  // 选票最多的地图
-  const winner = voteState.votes.indexOf(Math.max(...voteState.votes));
-  G.mapIdx = voteState.options[winner !== -1 ? winner : 0];
-  G.mapName = MAP_DEFS[G.mapIdx].name;
+  try { showResultPanel(!player.dead); } catch (e) {}
+  const n = voteState.options.length;
+  const votes = voteState.votes.slice(0, n);
+  const max = Math.max(...votes, 0);
+  const tied = [];
+  votes.forEach((v, i) => { if (v === max) tied.push(i); });
+  let winner = tied.length ? tied[0] : 0;
+  // 平票时优先你投的那张，否则随机
+  if (tied.length > 1){
+    if (voteState.myVote >= 0 && tied.indexOf(voteState.myVote) >= 0) winner = voteState.myVote;
+    else winner = tied[rndi(0, tied.length - 1)];
+  }
+  if (voteState.options[winner] === undefined) return;
+  const mapIdx = voteState.options[winner];
+  voteState.resultMapIdx = mapIdx;
+  G.mapIdx = mapIdx;
+  G.mapName = MAP_DEFS[mapIdx].name;
+  const rc = document.getElementById('rcCountdown');
+  const holder = rc && rc.parentElement;
+  if (holder) holder.innerHTML = '下一张地图 · <b>' + G.mapName + '</b> · <b id="rcCountdown">' + Math.max(0, Math.ceil(RESULT_TIME - G.t)) + '</b> 秒后传送';
+  showBanner('下一张地图 · ' + G.mapName, 1500);
+  playSfx('vote');
 }
 
 function updateVoteCountdown(dt){
@@ -6446,6 +6694,80 @@ applyScreenMetrics();
 player.group.position.copy(player.pos);
 camera.position.set(0, 20, -45);
 camera.lookAt(0, 3, 0);
+
+
+/* ------------------------------------------------------------
+   道具图标：直接把场上的 3D 模型渲一张缩略图当图标
+   （图标和地图上的东西是同一个模型，不用另画）
+   ------------------------------------------------------------ */
+function buildItemIcons(){
+  const S = 128;
+  let rt, sc, cam, buf, ctx, cvs;
+  try{
+    rt  = new THREE.WebGLRenderTarget(S, S, {minFilter:THREE.LinearFilter, magFilter:THREE.LinearFilter, depthBuffer:true});
+    rt.texture.colorSpace = THREE.SRGBColorSpace;
+    sc  = new THREE.Scene();
+    cam = new THREE.PerspectiveCamera(24, 1, 0.05, 40);
+    sc.add(new THREE.HemisphereLight(0xffffff, 0x9aa6b4, 1.85));
+    const key = new THREE.DirectionalLight(0xffffff, 2.1); key.position.set(2.4, 4.2, 3.0); sc.add(key);
+    const fill= new THREE.DirectionalLight(0xdfe9ff, 0.55); fill.position.set(-3.2, 1.2, -2.4); sc.add(fill);
+    buf = new Uint8Array(S * S * 4);
+    cvs = document.createElement('canvas'); cvs.width = cvs.height = S;
+    ctx = cvs.getContext('2d');
+  }catch(e){ return; }
+
+  const prevTarget = renderer.getRenderTarget();
+  const prevAlpha  = renderer.getClearAlpha();
+  const prevColor  = renderer.getClearColor(new THREE.Color());
+  const center = new THREE.Vector3(), size = new THREE.Vector3(), box = new THREE.Box3();
+  const dirV = new THREE.Vector3(0.55, 0.38, 1).normalize();
+
+  for (let t = 0; t < 3; t++){
+    const el = document.getElementById('itIc' + t);
+    if (!el) continue;
+    let g = null;
+    try{
+      g = buildItemMesh(t);
+      g.rotation.y = -0.5;
+      g.updateMatrixWorld(true);
+      if (t === 2){                       // 气球：只框气球本体，绳子露一截，别把配重块算进去
+        box.makeEmpty();
+        g.children.forEach(o => { if (o.isMesh && o.position.y > 0.42) box.expandByObject(o); });
+        if (box.isEmpty()) box.setFromObject(g); else { box.min.y -= 0.22; box.expandByScalar(0.02); }
+      } else {
+        box.setFromObject(g);
+      }
+      box.getCenter(center); box.getSize(size);
+      const rad = Math.max(size.x, size.y, size.z) * 0.5;
+      const dist = rad / Math.tan(cam.fov * Math.PI / 360) * 1.1;
+      cam.position.copy(center).addScaledVector(dirV, dist);
+      cam.lookAt(center);
+      sc.add(g);
+
+      renderer.setRenderTarget(rt);
+      renderer.setClearColor(0x000000, 0);
+      renderer.clear();
+      renderer.render(sc, cam);
+      renderer.readRenderTargetPixels(rt, 0, 0, S, S, buf);
+      sc.remove(g);
+
+      const img = ctx.createImageData(S, S);
+      for (let y = 0; y < S; y++){
+        const sy = S - 1 - y;
+        for (let x = 0; x < S; x++){
+          const a = (sy * S + x) * 4, b = (y * S + x) * 4;
+          img.data[b] = buf[a]; img.data[b+1] = buf[a+1]; img.data[b+2] = buf[a+2]; img.data[b+3] = buf[a+3];
+        }
+      }
+      ctx.clearRect(0, 0, S, S); ctx.putImageData(img, 0, 0);
+      el.src = cvs.toDataURL('image/png');
+    }catch(e){ if (g) sc.remove(g); }
+  }
+  renderer.setRenderTarget(prevTarget);
+  renderer.setClearColor(prevColor, prevAlpha);
+}
+
+buildItemIcons();
 
 renderer.setAnimationLoop(loop);
 
