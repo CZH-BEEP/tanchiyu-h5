@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>Epic Minigames · 派对小游戏</title>
+<title>小游戏合集 · 派对小游戏</title>
 <link rel="icon" href="data:,">
 <style>
 :root{
@@ -110,21 +110,87 @@ canvas#app{display:block;width:100%;height:100%}
 .rank .sc{color:#9fd8ff;font-size:12px}
 #rcoin{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px;font-weight:900;font-size:15px}
 #rcoin em{color:#ffd94a;font-style:normal;font-size:20px}
+#againBtn{display:none;width:100%;margin-top:14px;padding:12px 0;border:none;border-radius:12px;
+  font-family:inherit;font-weight:900;font-size:15px;letter-spacing:.12em;cursor:pointer;color:#12192c;
+  background:linear-gradient(180deg,#ffe066,#f5b31a);box-shadow:0 5px 0 #a97a06}
+#againBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #a97a06}
+#result.match #againBtn{display:block}
 
-/* ---------- 开始 ---------- */
-#start{position:fixed;inset:0;z-index:10;display:grid;place-items:center;
-  background:radial-gradient(120% 90% at 50% 0%,#2a6fd6 0%,#11244a 55%,#0a1428 100%)}
-#start .in{text-align:center;padding:0 20px}
-#start h1{margin:0;font-size:clamp(38px,8vw,86px);letter-spacing:.04em;line-height:.95;
-  text-shadow:0 8px 0 #0b2b58,0 16px 40px rgba(0,0,0,.5)}
-#start h1 em{font-style:normal;color:#ffe14d;display:block;font-size:.62em;letter-spacing:.26em;margin-top:6px}
-#start p{color:#b9d2f7;font-weight:800;letter-spacing:.08em;margin:16px 0 26px;font-size:14px}
+/* ---------- 开始界面（模拟器式：场景在背景，主角站在里面） ---------- */
+#start{position:fixed;inset:0;z-index:10;display:flex;align-items:center;
+  background:
+    linear-gradient(90deg,rgba(4,10,22,.97) 0%,rgba(4,10,22,.93) 28%,rgba(4,10,22,.62) 46%,rgba(4,10,22,.16) 58%,rgba(4,10,22,0) 68%),
+    linear-gradient(0deg,rgba(4,10,22,.82) 0%,rgba(4,10,22,0) 40%)}
+#start .in{margin-left:clamp(20px,5.4vw,88px);max-width:min(50vw,600px);padding:0 10px}
+#start .kicker{font-size:11px;font-weight:900;letter-spacing:.44em;color:#7fb0ea;margin-bottom:14px}
+#start h1{margin:0;font-size:clamp(36px,5.4vw,72px);line-height:1.02;letter-spacing:.02em;
+  text-shadow:0 6px 0 #0b2b58,0 18px 44px rgba(0,0,0,.62)}
+#start h1 em{font-style:normal;color:#ffe14d}
+#start p{color:#c3d8f6;font-weight:800;letter-spacing:.05em;margin:16px 0 0;font-size:13px;line-height:1.95}
+#start .rule{width:86px;height:5px;border-radius:3px;background:linear-gradient(90deg,#ffe14d,rgba(255,225,77,0));margin:20px 0 22px}
 #go{pointer-events:auto;cursor:pointer;border:0;font-family:inherit;
-  padding:18px 56px;border-radius:999px;font-size:24px;font-weight:900;letter-spacing:.08em;color:#3a1f00;
-  background:linear-gradient(180deg,#ffe98a,#ffbe1e);box-shadow:0 8px 0 #a86f00,0 16px 30px rgba(0,0,0,.4);
+  padding:16px 44px;border-radius:14px;font-size:21px;font-weight:900;letter-spacing:.14em;color:#3a1f00;
+  background:linear-gradient(180deg,#ffe98a,#ffbe1e);box-shadow:0 7px 0 #a86f00,0 16px 30px rgba(0,0,0,.45);
   transition:transform .12s}
-#go:active{transform:translateY(5px);box-shadow:0 3px 0 #a86f00}
-#keys{margin-top:26px;color:#8fb0dd;font-size:12px;font-weight:800;letter-spacing:.06em;line-height:1.9}
+#go:hover{filter:brightness(1.06)}
+#go:active{transform:translateY(5px);box-shadow:0 2px 0 #a86f00}
+#keys{margin-top:22px;color:#93b4dd;font-size:12px;font-weight:800;letter-spacing:.06em;line-height:1.9}
+#start .hint{position:fixed;right:26px;bottom:22px;color:#9fc0e8;font-size:11px;font-weight:800;letter-spacing:.16em;opacity:.88}
+#start .hint b{color:#ffd447;font-weight:900}
+body.pre #top,body.pre #list,body.pre #tip,body.pre #nextBox{display:none}
+
+/* ---------- 加载 ---------- */
+#boot{position:fixed;inset:0;z-index:40;display:grid;place-items:center;
+  background:radial-gradient(110% 80% at 50% 25%,#12325c 0%,#071022 68%);transition:opacity .5s}
+#boot .bt{font-size:17px;font-weight:900;letter-spacing:.22em;color:#cfe2ff;text-align:center}
+#boot .bar{width:236px;height:6px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden;margin:16px auto 0}
+#boot .bar i{display:block;height:100%;width:12%;border-radius:3px;
+  background:linear-gradient(90deg,#ffe14d,#ffb91a);transition:width .4s}
+#boot .bs{margin-top:12px;font-size:11px;font-weight:800;letter-spacing:.1em;color:#7f9dc4;text-align:center}
+#boot.off{opacity:0;pointer-events:none}
+
+/* ---------- 设置 / 暂停 ---------- */
+#gear{position:fixed;right:18px;bottom:56px;z-index:9;padding:0 12px;height:38px;border-radius:11px;border:2px solid rgba(120,168,255,.5);
+  background:rgba(10,22,42,.75);color:#dbe9ff;font-family:inherit;font-size:12px;font-weight:900;letter-spacing:.08em;cursor:pointer;
+  box-shadow:0 4px 0 rgba(4,10,20,.5)}
+#gear:hover{background:rgba(20,42,76,.9)}
+#pause{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;
+  background:rgba(4,10,20,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#pause.show{display:flex}
+#pause .pb{width:min(92vw,392px);padding:22px;border-radius:18px;
+  background:linear-gradient(180deg,#16345f,#0b1c35);border:2px solid rgba(120,170,255,.35);box-shadow:0 22px 54px rgba(0,0,0,.55)}
+#pause h3{margin:0 0 16px;text-align:center;font-size:22px;letter-spacing:.24em;color:#fff}
+#pause .row{display:flex;align-items:center;gap:12px;margin:12px 0;font-size:13px;font-weight:800;color:#c9dcf6}
+#pause .row>span{width:84px;flex:none}
+#pause input[type=range]{flex:1;height:22px;accent-color:#ffd447}
+#pause .seg{display:flex;gap:8px;flex:1}
+#pause .seg button{flex:1;padding:7px 0;border-radius:9px;border:2px solid rgba(140,180,240,.28);background:rgba(12,30,56,.85);
+  color:#bcd3ee;font-family:inherit;font-weight:900;font-size:12px;cursor:pointer}
+#pause .seg button.on{background:#ffd447;color:#3a2500;border-color:#ffd447}
+#pause .btns{display:flex;gap:10px;margin-top:18px}
+#pause .btns button{flex:1;padding:12px 0;border-radius:12px;border:0;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;
+  background:linear-gradient(180deg,#ffe98a,#ffbe1e);color:#3a1f00;box-shadow:0 5px 0 #a86f00}
+#pause .btns button.ghost{background:rgba(255,255,255,.12);color:#dbe9ff;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+#pause .ph{margin:14px 0 0;text-align:center;font-size:11px;color:#7f9dc4;letter-spacing:.04em;font-weight:700}
+body.pre #gear{display:none}
+
+/* ---------- 选角 / 联机（开始页） ---------- */
+#start .chars{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+#start .chars button{pointer-events:auto;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;
+  padding:8px 9px;min-width:62px;border-radius:11px;border:2px solid rgba(140,180,240,.26);
+  background:rgba(8,20,38,.72);color:#cfe2ff;font-family:inherit;font-weight:900;font-size:12px;letter-spacing:.02em}
+#start .chars button.sel{border-color:#ffd447;background:rgba(255,212,71,.16);color:#fff}
+#start .chars button em{font-style:normal;font-size:10px;color:#ffd94a;font-weight:900}
+#start .chars button i{font-style:normal;font-size:9px;color:#8fb3dd;font-weight:800}
+#start .netrow{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+#start .netrow input{pointer-events:auto;width:132px;padding:8px 10px;border-radius:9px;border:2px solid rgba(140,180,240,.26);
+  background:rgba(6,16,32,.82);color:#eaf3ff;font-family:inherit;font-weight:900;font-size:12px;letter-spacing:.14em}
+#start .netrow input::placeholder{color:#6d86a9;letter-spacing:.02em;font-weight:800}
+#start .netrow button{pointer-events:auto;cursor:pointer;padding:8px 13px;border-radius:9px;border:2px solid rgba(140,180,240,.3);
+  background:rgba(16,38,70,.92);color:#dbeaff;font-family:inherit;font-weight:900;font-size:12px;letter-spacing:.05em}
+#start .netrow button:hover{border-color:#8fc0ff}
+#start .netrow button.on{background:#2bd06a;border-color:#2bd06a;color:#04220f}
+#netState{font-size:11px;font-weight:800;letter-spacing:.03em;color:#8fb3dd}
 
 /* ---------- 触屏 ---------- */
 #touch{position:fixed;inset:auto 0 0 0;height:0;z-index:8;pointer-events:none}
@@ -137,20 +203,135 @@ canvas#app{display:block;width:100%;height:100%}
   background:linear-gradient(180deg,#ffe98a,#ffb91a);box-shadow:0 6px 0 #a86f00;pointer-events:auto;touch-action:none}
 body.touch #jstick{display:block}
 body.touch #jump{display:flex}
+body.touch #gear{right:18px;bottom:auto;top:96px}
 @media (max-width:760px){
   #list{width:132px;top:104px;right:8px}
   .row{font-size:11px;padding:4px 7px}
   #tip{bottom:170px;font-size:11px}
   #nextBox{display:none}
 }
+/* ---------- 手机竖屏 ---------- */
+body.pre #jstick,body.pre #jump{display:none}
+@media (max-width:620px){
+  /* 开始页：铺满单列，标题不再拆行 */
+  #start{align-items:flex-start;padding-top:6vh;
+    background:
+      linear-gradient(180deg,rgba(4,10,22,.95) 0%,rgba(4,10,22,.9) 42%,rgba(4,10,22,.62) 60%,rgba(4,10,22,.24) 80%),
+      linear-gradient(0deg,rgba(4,10,22,.78) 0%,rgba(4,10,22,0) 38%)}
+  #start .in{margin:0 0 0 16px;max-width:none;width:calc(100% - 30px);padding:0}
+  #start .kicker{font-size:9px;letter-spacing:.26em;margin-bottom:9px}
+  #start h1{font-size:clamp(30px,10.5vw,40px);line-height:1.06;white-space:nowrap}
+  #start p{font-size:11.5px;line-height:1.65;margin-top:9px;max-width:96%;word-break:keep-all}
+  #start .rule{margin:12px 0 14px;width:104px;height:4px}
+  #go{font-size:19px;padding:12px 30px;border-radius:13px;box-shadow:0 5px 0 #a86f00}
+  #keys{font-size:10px;margin-top:11px;line-height:1.7;max-width:90%}
+  #start .chars{gap:6px;margin-top:12px}
+  #start .chars button{min-width:0;flex:0 0 calc(33.33% - 4px);padding:6px 2px;gap:1px;font-size:11px;border-radius:9px}
+  #start .chars button em{font-size:9px}
+  #start .chars button i{font-size:8px}
+  #start .netrow{gap:6px;margin-top:10px}
+  #start .netrow input{width:96px;padding:6px 8px;font-size:12px}
+  #start .netrow button{padding:6px 10px;font-size:12px;border-radius:8px}
+  #netState{font-size:10px;flex:1 1 100%}
+  #start .hint{font-size:9px;right:10px;bottom:8px;letter-spacing:.08em}
+  /* HUD 收紧，别压住玩家表 */
+  #top{padding:7px 9px;gap:5px}
+  #logo{font-size:15px}
+  #pills{gap:5px;margin-top:5px}
+  .pill{font-size:10px;padding:3px 7px;gap:4px}
+  #timer{font-size:32px;text-shadow:0 3px 0 #12325e}
+  #phase{font-size:9px;letter-spacing:.14em}
+  #list{width:110px;top:146px;right:6px;gap:4px}
+  .row{font-size:10px;padding:3px 6px;border-width:1px;border-radius:8px;gap:5px}
+  .row .sw{width:7px;height:7px;border-radius:2px}
+  .row .st{font-size:9px}
+  #tip{bottom:184px;font-size:10px;max-width:86vw;padding:5px 10px;border-width:1px;
+    white-space:normal;line-height:1.4;text-align:center;text-overflow:clip}
+  #banner .big{font-size:clamp(28px,9vw,40px)}
+  #banner .sub{font-size:11px}
+  /* 触屏控件：设置塞进摇杆与跳跃中间 */
+  #jstick{left:16px;bottom:20px;width:110px;height:110px;border-width:2px}
+  #jstick i{width:48px;height:48px;margin:-24px 0 0 -24px}
+  #jump{right:16px;bottom:26px;width:80px;height:80px;font-size:14px;box-shadow:0 5px 0 #a86f00}
+  body.touch #gear{left:50%;right:auto;top:auto;bottom:18px;transform:translateX(-50%);
+    height:32px;font-size:11px;padding:0 13px;box-shadow:0 3px 0 rgba(4,10,20,.5)}
+  /* 结算 / 暂停面板 */
+  #rbox{padding:16px 14px 12px;border-radius:16px}
+  #rbox h2{font-size:20px}
+  .rank{font-size:12px;padding:7px 9px;border-radius:10px}
+  #pause .pb{width:min(90vw,340px);padding:18px 16px}
+  #pause h3{font-size:19px;margin-bottom:12px}
+  #pause .row>span{width:72px;font-size:12px}
+}
+
+/* ---------- 横屏手机 / 矮屏 ---------- */
+@media (max-height:520px){
+  #start{align-items:center;padding-top:0}
+  #start .in{margin-left:clamp(14px,4vw,60px);max-width:min(54vw,520px);max-height:96vh;overflow-y:auto}
+  #start .kicker{margin-bottom:6px}
+  #start h1{font-size:clamp(26px,7vh,38px)}
+  #start p{font-size:11px;line-height:1.55;margin-top:6px}
+  #start .rule{margin:8px 0 10px;width:80px;height:4px}
+  #go{font-size:17px;padding:9px 26px}
+  #keys{font-size:9.5px;margin-top:8px}
+  #start .chars{margin-top:8px;gap:6px}
+  #start .chars button{padding:4px 8px;min-width:0;font-size:10.5px}
+  #start .netrow{margin-top:8px;gap:6px}
+  #start .netrow input{width:100px;padding:5px 8px;font-size:11px}
+  #start .netrow button{padding:5px 10px;font-size:11px}
+  #netState{font-size:10px}
+  #start .hint{display:none}
+  /* 场内 HUD */
+  #top{padding:5px 9px}
+  #logo{font-size:15px}
+  #timer{font-size:28px}
+  #list{left:8px;right:auto;top:108px;width:108px;gap:3px}
+  .row{font-size:9.5px;padding:1.5px 5px;gap:4px;border-radius:7px}
+  .row .sw{width:6px;height:6px}
+  .row .st{font-size:8.5px}
+  #tip{bottom:50px;font-size:10px;max-width:46vw;padding:4px 9px}
+  #jstick{left:14px;bottom:14px;width:96px;height:96px}
+  #jstick i{width:42px;height:42px;margin:-21px 0 0 -21px}
+  #jump{right:14px;bottom:14px;width:74px;height:74px;font-size:13px}
+  body.touch #gear{left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);height:30px;font-size:10px}
+  #banner{top:30%}
+  #banner .big{font-size:30px}
+  #pause .pb{padding:14px 16px;width:min(74vw,340px)}
+  #pause h3{font-size:18px;margin-bottom:10px}
+  #rbox{width:min(600px,86vw);padding:14px;border-radius:16px}
+  #rbox h2{font-size:19px}
+  .rank{font-size:11px;padding:5px 8px;margin-bottom:4px;border-radius:9px}
+}
 </style>
 </head>
-<body>
+<body class="pre">
 <canvas id="app"></canvas>
+
+<div id="boot">
+  <div>
+    <div class="bt">小 游 戏 合 集</div>
+    <div class="bar"><i id="bootBar"></i></div>
+    <div class="bs" id="bootTxt">正在解压场景素材…</div>
+  </div>
+</div>
+
+<button id="gear">设 置</button>
+<div id="pause">
+  <div class="pb">
+    <h3>暂 停</h3>
+    <div class="row"><span>音量</span><input id="volRange" type="range" min="0" max="100" value="55"></div>
+    <div class="row"><span>镜头手感</span><input id="sensRange" type="range" min="40" max="180" value="100"></div>
+    <div class="row"><span>画质</span>
+      <div class="seg"><button data-q="1" class="on">高</button><button data-q="0">流畅</button></div>
+    </div>
+    <div class="btns"><button id="resumeBtn">继 续</button><button id="hubBtn" class="ghost">回 准 备 间</button></div>
+    <p class="ph">ESC / P 暂停 · 切到别的窗口会自动暂停</p>
+  </div>
+</div>
 
 <div id="top">
   <div id="topL">
-    <div id="logo">EPIC <span>MINIGAMES</span></div>
+    <div id="logo">小游戏<span>合集</span></div>
     <div id="pills">
       <div class="pill"><i class="ic coin"></i><b id="coins">0</b>金币</div>
       <div class="pill"><i class="ic trophy"></i><b id="wins">0</b>胜场</div>
@@ -161,7 +342,7 @@ body.touch #jump{display:flex}
     <div id="topC"><div id="phase">候 场</div><div id="timer">10</div>
       <div id="light"><i></i><span>绿灯</span></div>
     </div>
-    <div class="pill" style="font-size:12px">第 <b id="round">1</b> 轮</div>
+    <div class="pill" style="font-size:12px">第 <b id="round">1</b> / <b id="roundTotal">5</b> 关</div>
   </div>
 </div>
 
@@ -177,16 +358,27 @@ body.touch #jump{display:flex}
     <div class="rsub" id="rsub">RESULTS</div>
     <div id="rlist"></div>
     <div id="rcoin"><i class="ic coin lg"></i><em>+0</em> 金币</div>
+    <button id="againBtn" class="ghost">再 来 一 局</button>
   </div>
 </div>
 
 <div id="start">
   <div class="in">
-    <h1>EPIC<em>MINIGAMES</em></h1>
-    <p>一堆小游戏，一轮一个，抢第一拿金币</p>
-    <button id="go">开 始 派 对</button>
+    <div class="kicker">MINI GAME COLLECTION</div>
+    <h1>小游戏<em>合集</em></h1>
+    <p>一局 5 关，每关换一个玩法，抢第一拿金币<br>红灯绿灯 · 岩浆上涨 · 颜色匹配 · 塌陷方块 · 抢金币 · 躲滚球</p>
+    <div class="rule"></div>
+    <button id="go">开 始 游 戏</button>
     <div id="keys">WASD / 摇杆 移动 &nbsp;·&nbsp; 空格 / 按钮 跳 &nbsp;·&nbsp; 拖动 转视角</div>
+    <div class="chars" id="chars"></div>
+    <div class="netrow">
+      <input id="roomCode" maxlength="8" placeholder="房间码">
+      <button id="hostBtn">开 房</button>
+      <button id="joinBtn">加 入</button>
+      <span id="netState">单机游玩</span>
+    </div>
   </div>
+  <div class="hint">大厅候场 · 12 秒自动开局 &nbsp;·&nbsp; <b id="ver">v5 · 一局 5 关 / 抽奖</b></div>
 </div>
 
 <div id="jstick"><i></i></div>
@@ -6585,7 +6777,7 @@ window.KENNEY = {"atlas":{"castle":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUg
    ============================================================ */
 const canvas = document.getElementById('app');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 1.6 : 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -6615,6 +6807,8 @@ function resize() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
+  // 竖屏手机：加大竖直视野，别把赛场裁得太窄
+  camera.fov = (w / h) < 0.85 ? 68 : 58;
   camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize);
@@ -7062,6 +7256,7 @@ class Entity {
     scene.add(this.mesh);
     this.colors = colors;
     this._stuck = 0;
+    this._airT = 0;
     this.animPhase = Math.random() * 6;
   }
   setPos(x, y, z) {
@@ -7080,9 +7275,12 @@ class Entity {
     this.pos.y += this.vel.y * dt;
     const gy = groundAt(this.pos.x, this.pos.z, prevY);
     if (this.pos.y <= gy && this.vel.y <= 0) {
-      this.pos.y = gy; this.vel.y = 0; this.onGround = true;
+      const wasAir = this._airT > 0.18;
+      this.pos.y = gy; this.vel.y = 0; this.onGround = true; this._airT = 0;
+      if (wasAir && !this.isBot && !this.netPeer && this === player) SFX.land();
     } else {
       this.onGround = false;
+      this._airT += dt;
     }
     if (this.pos.y < -30) this.alive = false;
     this.mesh.position.copy(this.pos);
@@ -7101,7 +7299,12 @@ class Entity {
       this.animPhase += dt * (4 + sp * 1.4);
     }
   }
-  jump() { if (this.onGround) { this.vel.y = JUMPV; this.onGround = false; } }
+  jump() {
+    if (this.onGround) {
+      this.vel.y = JUMPV; this.onGround = false;
+      if (!this.isBot && !this.netPeer && this === player) SFX.jump();
+    }
+  }
 }
 
 /* ============================================================
@@ -7125,17 +7328,21 @@ canvas.addEventListener('pointermove', e => {
   const dx = e.clientX - lastX, dy = e.clientY - lastY;
   lastX = e.clientX; lastY = e.clientY;
   dragMoved += Math.abs(dx) + Math.abs(dy);
-  camYaw -= dx * 0.006;
-  camPitch = Math.max(0.06, Math.min(1.15, camPitch + dy * 0.004));
+  camYaw -= dx * 0.006 * SETTINGS.sens;
+  camPitch = Math.max(0.06, Math.min(1.15, camPitch + dy * 0.004 * SETTINGS.sens));
 });
 addEventListener('pointerup', () => { dragging = false; });
 addEventListener('wheel', e => {
-  camDist = Math.max(6, Math.min(20, camDist + e.deltaY * 0.012));
+  camDist = Math.max(6, Math.min(20, camDist + e.deltaY * 0.012 * SETTINGS.sens));
 }, { passive: true });
 
 /* 触屏摇杆 */
 const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
-if (isTouch) document.body.classList.add('touch');
+if (isTouch) {
+  document.body.classList.add('touch');
+  const ph = document.querySelector('#pause .ph');
+  if (ph) ph.textContent = '点「继续」回到游戏 · 切到别的窗口会自动暂停';
+}
 const stick = document.getElementById('jstick');
 const stickKnob = stick.querySelector('i');
 let stickVX = 0, stickVZ = 0, stickId = null;
@@ -7198,7 +7405,10 @@ const all = [player].concat(bots);
 // 模型是异步加载的：加载完再挂到已经建好的实体上
 loadMiniWorldModels(() => {
   window.__MODELS = modelBank;
+  player.mesh.userData.modelKey = SAVE.skin;
   for (const e of all) attachModel(e.mesh, e.mesh.userData.modelKey);
+  drawChars();
+  bootProgress(0.86, '摆放候场大厅…');
 });
 
 const SAVE_KEY = 'epic_mg_v1';
@@ -7208,10 +7418,194 @@ const SAVE = (() => {
 })();
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
+/* ============================================================
+   4.5 设置 / 音效 / 皮肤（声音全部用 WebAudio 合成，不引音频文件）
+   ============================================================ */
+const SETTINGS = Object.assign({ vol: 0.55, sens: 1, quality: 1 }, SAVE.set || {});
+SAVE.skin = SAVE.skin || 'kaka';
+SAVE.owned = SAVE.owned || ['kaka'];
+function saveSettings() {
+  SAVE.set = { vol: SETTINGS.vol, sens: SETTINGS.sens, quality: SETTINGS.quality };
+  save();
+}
+
+const SFX = {
+  ctx: null, master: null,
+  boot() {
+    if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return this.ctx; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { this.ctx = new AC(); } catch (e) { return null; }
+    this.master = this.ctx.createGain();
+    this.master.gain.value = SETTINGS.vol * 0.5;
+    this.master.connect(this.ctx.destination);
+    return this.ctx;
+  },
+  vol(v) { if (this.master) this.master.gain.value = v * 0.5; },
+  beep(f, dur, type, gain, to) {
+    if (SETTINGS.vol <= 0.001) return;
+    const c = this.boot(); if (!c) return;
+    const t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'square';
+    o.frequency.setValueAtTime(f, t);
+    if (to) o.frequency.exponentialRampToValueAtTime(Math.max(30, to), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gain || 0.18), t + 0.014);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + dur + 0.03);
+  },
+  seq(list, step, dur, type, gain) {
+    list.forEach((f, i) => setTimeout(() => this.beep(f, dur, type, gain), i * step));
+  },
+  jump() { this.beep(430, 0.12, 'square', 0.1, 760); },
+  land() { this.beep(140, 0.08, 'sine', 0.09, 80); },
+  coin() { this.beep(880, 0.08, 'square', 0.12); setTimeout(() => this.beep(1320, 0.1, 'square', 0.1), 65); },
+  click() { this.beep(600, 0.05, 'square', 0.07); },
+  tick() { this.beep(520, 0.055, 'square', 0.06); },
+  go() { this.seq([520, 700, 900], 80, 0.13, 'square', 0.12); },
+  red() { this.beep(210, 0.16, 'sawtooth', 0.1, 160); },
+  green() { this.beep(660, 0.1, 'triangle', 0.11, 880); },
+  caught() { this.beep(180, 0.22, 'sawtooth', 0.11, 120); },
+  dead() { this.beep(320, 0.45, 'sawtooth', 0.12, 60); },
+  win() { this.seq([523, 659, 784, 1046], 105, 0.2, 'square', 0.12); },
+  lose() { this.seq([392, 330, 262], 130, 0.22, 'triangle', 0.1); },
+  buy() { this.seq([660, 880, 1320], 65, 0.12, 'square', 0.1); },
+  deny() { this.beep(160, 0.16, 'square', 0.09, 110); }
+};
+
+/* 画质：流畅档关阴影、降像素比 */
+function applyQuality() {
+  const q = !!SETTINGS.quality;
+  const prCap = (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ? 1.6 : 2;
+  renderer.setPixelRatio(q ? Math.min(window.devicePixelRatio || 1, prCap) : 1);
+  if (renderer.shadowMap.enabled !== q) {
+    renderer.shadowMap.enabled = q;
+    renderer.shadowMap.needsUpdate = true;
+    scene.traverse(o => {
+      if (o.isMesh && o.material) {
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => { m.needsUpdate = true; });
+      }
+    });
+  }
+  resize();
+}
+
+/* 暂停 */
+let paused = false;
+const elPause = document.getElementById('pause');
+function setPaused(v, silent) {
+  paused = !!v;
+  elPause.classList.toggle('show', paused);
+  if (paused) { for (const k in keys) keys[k] = false; }
+  else { last = performance.now(); }
+  if (!silent) SFX.click();
+}
+
+/* 皮肤 / 金币商店 */
+const SKINS = [
+  { key: 'kaka', name: '卡卡', price: 0 },
+  { key: 'nini', name: '妮妮', price: 60 },
+  { key: 'chief', name: '酋长', price: 100 },
+  { key: 'naughty', name: '熊孩子', price: 140 },
+  { key: 'tom', name: '队长汤姆', price: 200 }
+];
+function skinOf(k) { return SKINS.filter(s => s.key === k)[0] || SKINS[0]; }
+function drawChars() {
+  const box = document.getElementById('chars');
+  if (!box) return;
+  box.innerHTML = SKINS.map(s => {
+    const owned = SAVE.owned.indexOf(s.key) >= 0;
+    const sel = SAVE.skin === s.key;
+    const tag = owned ? (sel ? '使用中' : '已拥有') : (s.price + ' 金币');
+    return '<button data-skin="' + s.key + '" class="' + (sel ? 'sel ' : '') + (owned ? '' : 'lock') + '">' +
+      '<span>' + s.name + '</span><i>' + tag + '</i></button>';
+  }).join('');
+}
+function applySkin() {
+  const g = player.mesh, d = g.userData;
+  if (d.model) {
+    g.remove(d.model);
+    if (d.mixer) d.mixer.stopAllAction();
+    d.model = null; d.mixer = null; d.act = null; d.cur = null;
+  }
+  g.userData.modelKey = SAVE.skin;
+  if (modelBank[SAVE.skin]) attachModel(g, SAVE.skin);
+  drawList();
+}
+function pickSkin(key) {
+  const s = skinOf(key);
+  if (SAVE.owned.indexOf(key) < 0) {
+    if (SAVE.coins < s.price) { SFX.deny(); banner('金币不够', '再赢几局就能解锁 ' + s.name, 1200); return; }
+    SAVE.coins -= s.price; SAVE.owned.push(key); SFX.buy();
+  } else SFX.click();
+  SAVE.skin = key;
+  save(); applySkin(); drawChars(); refreshWallet();
+}
+
+document.getElementById('chars').addEventListener('click', e => {
+  const b = e.target.closest ? e.target.closest('button[data-skin]') : null;
+  if (b) pickSkin(b.dataset.skin);
+});
+
+const volRange = document.getElementById('volRange');
+const sensRange = document.getElementById('sensRange');
+volRange.value = Math.round(SETTINGS.vol * 100);
+sensRange.value = Math.round(SETTINGS.sens * 100);
+volRange.addEventListener('input', () => { SETTINGS.vol = volRange.value / 100; SFX.vol(SETTINGS.vol); saveSettings(); });
+volRange.addEventListener('change', () => SFX.coin());
+sensRange.addEventListener('input', () => { SETTINGS.sens = sensRange.value / 100; saveSettings(); });
+document.querySelectorAll('#pause .seg button').forEach(b => {
+  b.classList.toggle('on', (b.dataset.q === '1') === !!SETTINGS.quality);
+  b.addEventListener('click', () => {
+    SETTINGS.quality = +b.dataset.q;
+    document.querySelectorAll('#pause .seg button').forEach(x => x.classList.toggle('on', x === b));
+    applyQuality(); saveSettings(); SFX.click();
+  });
+});
+document.getElementById('resumeBtn').onclick = () => setPaused(false);
+document.getElementById('hubBtn').onclick = () => {
+  setPaused(false, true);
+  document.getElementById('result').classList.remove('show');
+  started = true;
+  startHub(false, G.zone === 'lobby' && G.round <= 1 ? 'lobby' : 'prep');
+};
+document.getElementById('againBtn').onclick = () => {
+  setPaused(false, true);
+  started = true;
+  if (typeof SFX !== 'undefined') SFX.click();
+  endMatch();
+};
+document.getElementById('gear').onclick = () => setPaused(!paused);
+document.getElementById('hostBtn').onclick = () => netStart('host');
+document.getElementById('joinBtn').onclick = () => netStart('join');
+{
+  const ri = document.getElementById('roomCode');
+  ri.addEventListener('input', () => {
+    ri.value = ri.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  });
+  ri.addEventListener('keydown', e => { if (e.key === 'Enter') netStart('join'); });
+}
+addEventListener('keydown', e => {
+  if ((e.code === 'Escape' || e.code === 'KeyP') && started) {
+    e.preventDefault();
+    setPaused(!paused);
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && started && !paused && G.phase !== 'end') setPaused(true, true);
+});
+
+const ROUNDS_PER_MATCH = 5;          // 一局 = 5 关
+
 const G = {
   phase: 'idle',    // idle | hub | intro | play | end
+  zone: 'lobby',    // lobby（首次候场大厅） | prep（局间准备间）
   t: 0,
-  round: 0,
+  round: 0,         // 本局第几关（1..ROUNDS_PER_MATCH）
+  mw: 0,            // 本局玩家拿下的关数
+  mc: 0,            // 本局玩家金币
   game: null,
   data: null,
   next: null,
@@ -7245,32 +7639,18 @@ function buildHub() {
   // 大屏
   const scr = mesh(24, 7.2, 0.6, '#0e2a52', 0, 6.2, -23);
   {
-    // 大屏画面：标题压在左侧，中间给顶部倒计时让位
-    const c = document.createElement('canvas');
-    c.width = 1400; c.height = 420;
-    const g = c.getContext('2d');
-    const grd = g.createLinearGradient(0, 0, 1400, 0);
-    grd.addColorStop(0, '#153f78'); grd.addColorStop(1, '#0a2044');
-    g.fillStyle = grd; g.fillRect(0, 0, 1400, 420);
-    g.strokeStyle = 'rgba(120,190,255,.45)'; g.lineWidth = 8;
-    g.strokeRect(4, 4, 1392, 412);
-    g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillStyle = '#ffffff';
-    g.font = '900 156px "PingFang SC","Microsoft YaHei",sans-serif';
-    g.fillText('EPIC', 62, 118);
-    g.fillStyle = '#ffd447';
-    g.font = '900 96px "PingFang SC","Microsoft YaHei",sans-serif';
-    g.fillText('MINIGAMES', 66, 246);
-    g.fillStyle = 'rgba(200,226,255,.92)';
-    g.font = '700 44px "PingFang SC","Microsoft YaHei",sans-serif';
-    g.fillText('小游戏派对 · 每轮 60 秒', 68, 292);
-    const t = new THREE.CanvasTexture(c);
-    t.generateMipmaps = false;
-    t.minFilter = THREE.LinearFilter; t.magFilter = THREE.LinearFilter;
-    if ('colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(23, 6.9), new THREE.MeshBasicMaterial({ map: t }));
+    // 大屏画面：像竞技场的对战牌，别和开始页标题重复
+    hubCv = document.createElement('canvas');
+    hubCv.width = 1400; hubCv.height = 420;
+    hubCtx = hubCv.getContext('2d');
+    hubTex = new THREE.CanvasTexture(hubCv);
+    hubTex.generateMipmaps = false;
+    hubTex.minFilter = THREE.LinearFilter; hubTex.magFilter = THREE.LinearFilter;
+    if ('colorSpace' in hubTex) hubTex.colorSpace = THREE.SRGBColorSpace;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(23, 6.9), new THREE.MeshBasicMaterial({ map: hubTex }));
     plane.position.set(0, 6.2, -22.6);
     world.add(plane);
+    paintBoard('lobby', '准 备 中', '红灯绿灯 · 岩浆上涨 · 颜色匹配 · 塌陷方块 · 抢金币 · 躲滚球');
   }
   mesh(26, 1.0, 2.2, '#2b4a86', 0, 2.1, -23);
 
@@ -7312,12 +7692,267 @@ function buildHub() {
   // 悬浮的迷拉币装饰（迷你世界道具模型，不是程序化圆柱）
   for (let i = 0; i < 8; i++) {
     const a = i / 8 * Math.PI * 2;
-    block('coin', Math.cos(a) * 7, 2.5 + Math.sin(i * 2) * 0.35, 2 + Math.sin(a) * 7, 2.4, a);
+    const cx = Math.cos(a) * 7, cz = 2 + Math.sin(a) * 7;
+    // 别飘在开始界面主角头顶上
+    if (Math.hypot(cx, cz + 6.2) < 3.4) continue;
+    block('coin', cx, 2.5 + Math.sin(i * 2) * 0.35, cz, 2.4, a);
   }
   // 出生点
   for (let i = 0; i < all.length; i++) {
     const col = i % 4, row = Math.floor(i / 4);
     all[i].setPos((col - 1.5) * 3.4, 0, 12 + row * 3.4);
+    all[i].yaw = Math.PI;
+  }
+}
+
+/* ============================================================
+   7.5 准备间：开局之后的每一轮都在这里等，不再回大厅
+   ============================================================ */
+let prepCv = null, prepCtx = null, prepTex = null;
+let slotState = null;
+const SLOT_TIME = 3.8;       // 候场最后 3.8 秒：老虎机抽奖动画
+const SLOT_LOCK = [0.46, 0.67, 0.86];
+
+/* 大屏画面：大厅与准备间共用一套排版，尺寸按画布高度等比换算 */
+function rr(g, x, y, w, h, r) {
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+  g.closePath();
+}
+
+/* 老虎机：抽即将玩的玩法。p 从 0→1，各列依次定格
+   竖屏时右侧被排行榜压住，只画一列大滚轮，保证看得清 */
+function drawSlotReels(g, W, H, opt) {
+  const s = opt.slot;
+  const narrow = innerWidth < innerHeight;
+  const cols = narrow ? 1 : 3;
+  const pad = W * 0.045, gap = W * 0.022;
+  const areaW = narrow ? W * 0.58 : W - pad * 2;
+  const cw = (areaW - gap * (cols - 1)) / cols;
+  const cxAll = narrow ? pad + areaW / 2 : W / 2;
+  const ch = H * 0.54, cy0 = H * (opt.lift ? 0.29 : 0.315);
+  const names = opt.names, n = names.length;
+  const ans = names.indexOf(opt.answer);
+  const LOCK = SLOT_LOCK;
+  const done = s.p >= LOCK[2];
+
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = done ? '#5ef07f' : 'rgba(255,225,77,.9)';
+  g.font = '900 ' + Math.round(H * 0.072) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText(done ? '抽 到 这 个 玩 法' : '正 在 抽 取 下 一 关 …', cxAll, H * 0.245);
+
+  for (let k = 0; k < cols; k++) {
+    const x = pad + k * (cw + gap);
+    const LK = narrow ? LOCK[2] : LOCK[k];
+    const locked = s.p >= LK;
+    // 窗口底 + 金边
+    rr(g, x, cy0, cw, ch, H * 0.035);
+    g.fillStyle = 'rgba(4,12,26,.92)';
+    g.fill();
+    g.lineWidth = Math.max(2, H * 0.008);
+    g.strokeStyle = locked ? 'rgba(255,212,71,.95)' : 'rgba(96,150,220,.55)';
+    g.stroke();
+
+    // 滚动内容（裁剪在窗口内）
+    g.save();
+    rr(g, x + 3, cy0 + 3, cw - 6, ch - 6, H * 0.03);
+    g.clip();
+    const lineH = ch * 0.34;
+    let S = 0;
+    if (!locked) {
+      const t = Math.min(1, Math.max(0, s.p) / LK);
+      const e = 1 - Math.pow(1 - t, 3);         // 缓出：越转越慢
+      S = (1 - e) * lineH * n * 1.4;
+    }
+    const off = S % (lineH * n);
+    const base = Math.floor(S / lineH);
+    const cy = cy0 + ch / 2;
+    for (let i = -2; i <= 3; i++) {
+      const yi = cy + i * lineH - off;
+      if (yi < cy0 - lineH * 0.6 || yi > cy0 + ch + lineH * 0.6) continue;
+      const idx = (((ans + base + i) % n) + n) % n;
+      const mid = Math.abs(yi - cy) < lineH * 0.5;
+      g.fillStyle = mid ? (locked ? '#ffd447' : '#ffffff') : 'rgba(140,180,225,.35)';
+      g.font = '900 ' + Math.round(narrow ? Math.min(ch * 0.30, cw * 0.20) : Math.min(ch * 0.29, cw * 0.22)) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillText(names[idx], x + cw / 2, yi);
+    }
+    // 上下渐隐，滚动时像真的滚轮
+    const gt = g.createLinearGradient(0, cy0, 0, cy0 + ch * 0.20);
+    gt.addColorStop(0, 'rgba(4,12,26,.92)'); gt.addColorStop(1, 'rgba(4,12,26,0)');
+    g.fillStyle = gt; g.fillRect(x + 3, cy0 + 3, cw - 6, ch * 0.20);
+    const gb = g.createLinearGradient(0, cy0 + ch * 0.80, 0, cy0 + ch);
+    gb.addColorStop(0, 'rgba(4,12,26,0)'); gb.addColorStop(1, 'rgba(4,12,26,.92)');
+    g.fillStyle = gb; g.fillRect(x + 3, cy0 + ch * 0.80, cw - 6, ch * 0.20);
+    g.restore();
+    // 中奖行的横带
+    if (locked) {
+      g.save();
+      rr(g, x + 3, cy - ch * 0.18, cw - 6, ch * 0.36, H * 0.012);
+      g.fillStyle = 'rgba(255,212,71,.12)';
+      g.fill();
+      g.restore();
+    }
+  }
+  // 底部提示
+  g.fillStyle = 'rgba(160,208,255,.75)';
+  g.font = '700 ' + Math.round(H * 0.058) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText(done ? '倒 计 时 结 束 立 刻 开 局' : '好 好 准 备 ， 3 秒 后 开 局', cxAll, H * (opt.lift ? 0.80 : 0.92));
+}
+
+function drawBoard(cv, ctx, opt) {
+  const g = ctx, W = cv.width, H = cv.height;
+  const grd = g.createLinearGradient(0, 0, W, 0);
+  grd.addColorStop(0, '#15385f'); grd.addColorStop(1, '#0a1b31');
+  g.fillStyle = grd; g.fillRect(0, 0, W, H);
+  g.strokeStyle = 'rgba(120,190,255,.32)';
+  g.lineWidth = Math.max(4, H * 0.014);
+  g.strokeRect(3, 3, W - 6, H - 6);
+  g.textAlign = 'left'; g.textBaseline = 'middle';
+  g.fillStyle = '#7fb0ea';
+  g.font = '900 ' + Math.round(H * 0.082) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText(opt.head, Math.round(W * 0.038), Math.round(H * 0.13));
+  g.fillStyle = 'rgba(120,190,255,.3)';
+  g.fillRect(Math.round(W * 0.038), Math.round(H * 0.195), Math.round(W * 0.924), Math.max(2, H * 0.006));
+
+  if (opt.slot) { drawSlotReels(g, W, H, opt); return; }
+
+  g.fillStyle = '#ffd447';
+  g.font = '900 ' + Math.round(H * 0.25) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+  // 大厅大屏下半截被城墙挡住，内容整体上提一点
+  const LY = opt.lift ? 0.88 : 1;
+  g.fillText(opt.name, Math.round(W * 0.036), Math.round(H * 0.45 * LY));
+  g.fillStyle = 'rgba(170,214,255,.92)';
+  g.font = '700 ' + Math.round(H * 0.082) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+  {
+    const desc = opt.desc || '';
+    const maxW = W * 0.62;
+    let lines = [desc];
+    if (g.measureText(desc).width > maxW) {
+      let best = 0, bestScore = -1e9;
+      for (let i = 1; i < desc.length; i++) {
+        const a = g.measureText(desc.slice(0, i)).width;
+        const bw = g.measureText(desc.slice(i)).width;
+        if (a > maxW || bw > maxW) continue;
+        let score = -Math.abs(a - bw);
+        if ('，。、；'.includes(desc[i - 1])) score += 90;
+        if (score > bestScore) { bestScore = score; best = i; }
+      }
+      if (best) lines = [desc.slice(0, best), desc.slice(best)];
+    }
+    lines.slice(0, 2).forEach((ln, i) => g.fillText(ln, Math.round(W * 0.038), Math.round(H * (opt.lift ? 0.70 : 0.655) * LY + i * H * 0.108)));
+    // 大厅大屏下沿被城墙压住，这一行不画，免得半截露在外面
+    if (!opt.lift) {
+      g.fillStyle = 'rgba(255,225,77,.8)';
+      g.font = '900 ' + Math.round(H * 0.072) + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillText('倒 计 时 结 束 自 动 开 局', Math.round(W * 0.038), Math.round(H * 0.91));
+    }
+  }
+}
+
+function boardFor(zone) {
+  return zone === 'lobby'
+    ? { cv: hubCv, ctx: hubCtx, tex: hubTex, head: '大 厅 候 场   ·   L O B B Y' }
+    : { cv: prepCv, ctx: prepCtx, tex: prepTex, head: '准 备 间   ·   R E A D Y   R O O M' };
+}
+
+function paintBoard(zone, name, desc) {
+  const b = boardFor(zone);
+  if (!b.ctx) return;
+  drawBoard(b.cv, b.ctx, { head: b.head, name: name, desc: desc, lift: zone === 'lobby' });
+  b.tex.needsUpdate = true;
+}
+
+function paintSlot(zone, name, p) {
+  const b = boardFor(zone);
+  if (!b.ctx) return;
+  drawBoard(b.cv, b.ctx, {
+    head: b.head,
+    slot: { p: p },
+    names: MINIGAMES.map(m => m.name),
+    answer: name,
+    lift: zone === 'lobby'
+  });
+  b.tex.needsUpdate = true;
+}
+
+function buildPrep() {
+  clearWorld();
+  addBackdrop('sea');
+  addUnderside(25.4, -0.2);
+  const HW = 13;                                  // 房间半宽（26×26）
+  FLOOR_TEX = 'plank'; FLOOR_CELL = 1.55;
+  addFloor(26, 26, 0, '#e6eef8', 0, 0);
+  FLOOR_TEX = null;
+  edgeBase(26, 26, 0, 'rock', 2.6);
+  deckTrim(26, 26, 0, 'wood');
+  floorDecal(21.5, '#8a6338', 3);
+  // 中央待机圆盘：像更衣室/候场区的地面标记，给两排人一个落脚中心
+  {
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(6.2, 48),
+      new THREE.MeshLambertMaterial({ map: texRepeat('brick', 13, 13, 2.2), transparent: true, opacity: 0.55 }));
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(0, 0.02, -0.6);
+    disc.receiveShadow = true;
+    world.add(disc);
+  }
+  // 后墙：整面砖墙挂大屏
+  meshTex(26, 10, 1.2, 'brick', 0, 5, -12.6, { tint: '#e2ecf8' });
+  meshTex(26.6, 0.55, 1.8, 'wood', 0, 0.27, -12.6);
+  meshTex(26.6, 0.6, 1.8, 'wood', 0, 9.8, -12.6);
+  // 三面墙（正前不开墙，镜头从这儿看进来）
+  meshTex(1.2, 3.6, 26, 'brick', -12.6, 1.8, 0, { tint: '#e2ecf8' });
+  meshTex(1.2, 3.6, 26, 'brick', 12.6, 1.8, 0, { tint: '#e2ecf8' });
+  meshTex(26, 0.55, 1.2, 'wood', 0, 3.6, -12.6);
+  meshTex(0.9, 0.55, 26.6, 'wood', -12.6, 3.6, 0);
+  meshTex(0.9, 0.55, 26.6, 'wood', 12.6, 3.6, 0);
+  // 四角立柱 + 前后横梁，把「一间屋子」的框架立起来
+  for (const s of [-1, 1]) {
+    meshTex(1.5, 4.2, 1.5, 'wood', s * 12.1, 2.1, -12.1);
+    meshTex(1.5, 4.2, 1.5, 'wood', s * 12.1, 2.1, 11.9);
+    meshTex(1.2, 0.5, 25.2, 'wood', s * 12.1, 4.1, -0.1);
+  }
+  // 大屏
+  prepCv = document.createElement('canvas');
+  prepCv.width = 1000; prepCv.height = 300;
+  prepCtx = prepCv.getContext('2d');
+  prepTex = new THREE.CanvasTexture(prepCv);
+  prepTex.generateMipmaps = false;
+  prepTex.minFilter = THREE.LinearFilter; prepTex.magFilter = THREE.LinearFilter;
+  if ('colorSpace' in prepTex) prepTex.colorSpace = THREE.SRGBColorSpace;
+  const sp = new THREE.Mesh(new THREE.PlaneGeometry(20, 6),
+    new THREE.MeshBasicMaterial({ map: prepTex }));
+  sp.position.set(0, 6.1, -11.95);
+  world.add(sp);
+  meshTex(21.5, 0.7, 1.0, 'wood', 0, 2.75, -11.95, { cast: false });
+  paintBoard('prep', '准 备 中', '下一个玩法马上就来');
+  // 大屏两侧挂两面战旗
+  for (const s of [-1, 1]) block('flag', s * 10.4, 0, -11.9, 3.2);
+  // 墙角灯笼
+  for (const [x, z] of [[-11.2, -10.9], [11.2, -10.9], [-11.2, 10.7], [11.2, 10.7]]) {
+    block('lantern', x, 0, z, 1.8);
+  }
+  // 两排储物柜：靠左右墙，候场时像更衣间
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++) {
+      const zz = -8.4 + i * 4.2;
+      meshTex(1.0, 2.5, 3.6, 'wood', s * 11.6, 1.25, zz);
+      meshTex(0.16, 0.5, 0.5, 'rock', s * 11.0, 1.7, zz, { cast: false });
+    }
+  }
+  // 长条木凳：贴着储物柜下方，坐下来的位置
+  for (const s of [-1, 1]) {
+    meshTex(1.7, 0.3, 13.2, 'wood', s * 10.2, 0.75, -1.2);
+    meshTex(1.7, 0.55, 0.4, 'wood', s * 10.2, 0.35, -7.4);
+    meshTex(1.7, 0.55, 0.4, 'wood', s * 10.2, 0.35, 4.8);
+  }
+  // 出生点：两排面朝大屏
+  for (let i = 0; i < all.length; i++) {
+    const col = i % 4, row = Math.floor(i / 4);
+    all[i].setPos((col - 1.5) * 3.4, 0, 3.6 + row * 3.2);
     all[i].yaw = Math.PI;
   }
 }
@@ -7407,13 +8042,16 @@ MINIGAMES.push({
           if (st.light === 'g') {
             st.light = 'r'; st.timer = 2.0;
             banner('红 灯', '站住，别动', 900);
+            SFX.red();
           } else {
             st.light = 'g'; st.timer = 2.6 + Math.random() * 1.6;
             banner('绿 灯', '快跑！', 700);
+            SFX.green();
           }
           st.green.material.color.setHex(st.light === 'g' ? 0x2fdc63 : 0x1c3a24);
           st.red.material.color.setHex(st.light === 'r' ? 0xff3030 : 0x5a1a1a);
           setLightState(st.light);
+          netEv({ e: 'light', s: st.light });
         }
         // 闯红灯：退回最近的检查点
         const moving = e => Math.hypot(e.vel.x, e.vel.z) > 1.0;
@@ -7427,7 +8065,7 @@ MINIGAMES.push({
               for (const c of st.checks) if (e.pos.z < c + 1) cp = c;
               e.setPos(Math.max(-8, Math.min(8, e.pos.x)), 0, cp);
               e.caughtCool = 1.1;
-              if (e === player) banner('被 发 现 了', '退回检查点', 1000);
+              if (e === player) { banner('被 发 现 了', '退回检查点', 1000); SFX.caught(); }
             }
           }
         }
@@ -7823,6 +8461,267 @@ MINIGAMES.push({
   }
 });
 
+/* 地面纹样：同心圆 + 射线，压在脚下让场地有层次 */
+function floorDecal(size, hex, rings) {
+  rings = rings || 3;
+  const c = document.createElement('canvas');
+  c.width = 512; c.height = 512;
+  const g = c.getContext('2d');
+  g.translate(256, 256);
+  g.strokeStyle = hex;
+  for (let i = 1; i <= rings; i++) {
+    g.lineWidth = i === rings ? 9 : 5;
+    g.globalAlpha = i === rings ? 0.5 : 0.26;
+    g.beginPath(); g.arc(0, 0, 152 * i / rings, 0, Math.PI * 2); g.stroke();
+  }
+  g.globalAlpha = 0.22; g.lineWidth = 4;
+  for (let i = 0; i < 8; i++) {
+    const a = i / 8 * Math.PI * 2;
+    g.beginPath();
+    g.moveTo(Math.cos(a) * 92, Math.sin(a) * 92);
+    g.lineTo(Math.cos(a) * 246, Math.sin(a) * 246);
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  if ('colorSpace' in tex) tex.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(size, size),
+    new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, opacity: 0.9 }));
+  m.rotation.x = -Math.PI / 2;
+  m.position.y = 0.03;
+  m.renderOrder = 1;
+  world.add(m);
+  return m;
+}
+
+/* ---------- ⑤ 抢金币 ---------- */
+const COIN_SPOTS = [
+  [0, -13.5], [10.5, -10], [-10.5, -10], [14, 0], [-14, 0], [10.5, 10], [-10.5, 10], [0, 13.5],
+  [6.5, -4], [-6.5, -4], [6.5, 4], [-6.5, 4]
+];
+MINIGAMES.push({
+  id: 'coin', name: '抢金币', cat: '对抗',
+  desc: '场上的迷拉币谁先捡到算谁的，60 秒里捡得最多的人赢',
+  tip: '抢在别人前面碰到金币，捡满 12 枚直接获胜',
+  time: 60,
+  cam: { dist: 26, pitch: 0.82 },
+  build() {
+    clearWorld();
+    addBackdrop('sea');
+    FLOOR_TEX = 'brick'; FLOOR_CELL = 3;
+    addFloor(40, 40, 0, '#e8dcc2', 0, 0, { tint: '#efe1c4' });
+    FLOOR_TEX = null;
+    edgeBase(40, 40, 0, 'rock', 4.6);
+    deckTrim(40, 40, 0, 'wood');
+    // 四角塔楼，把场地围成一个竞技场
+    for (const [sx, sz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      const S = 2.6, H = 1.01 * S;
+      kpiece('towerBase', sx * 18.2, 0, sz * 18.2, S);
+      kpiece('towerMid', sx * 18.2, H, sz * 18.2, S);
+      kpiece('towerTop', sx * 18.2, H * 2, sz * 18.2, S);
+      kpiece('flagPennant', sx * 18.2, H * 3, sz * 18.2, S);
+    }
+    for (const [x, z] of [[0, -18.4], [-18.4, 0], [18.4, 0]]) block('flag', x, 0, z, 2.6);
+    floorDecal(32, '#a8803f', 3);
+    // 中央奖杯台：赢家的奖杯就摆在场地中间
+    meshTex(6.4, 1.1, 6.4, 'brick', 0, 0.55, 0, { tint: '#cfd8e6' });
+    block('cup', 0, 1.1, 0, 2.0);
+    const coins = COIN_SPOTS.map((p, i) => {
+      const g = block('coin', p[0], 1.45, p[1], 3.4, i * 0.7);
+      return { x: p[0], z: p[1], g, on: true, t: 0, spin: i * 0.6 };
+    });
+    return {
+      spawns: all.map((e, i) => {
+        const a = i / all.length * Math.PI * 2 + 0.4;
+        return [Math.cos(a) * 8.6, 0.2, Math.sin(a) * 8.6];
+      }),
+      st: { coins },
+      update(dt) {
+        const st = this.st;
+        for (const c of st.coins) {
+          if (!c.on) {
+            c.t -= dt;
+            if (c.t <= 0) { c.on = true; if (c.g) c.g.visible = true; }
+            continue;
+          }
+          c.spin += dt * 1.7;
+          if (c.g) {
+            c.g.rotation.y = c.spin;
+            c.g.position.y = 1.45 + Math.sin(c.spin * 1.6) * 0.18;
+          }
+          for (const e of all) {
+            if (!e.alive) continue;
+            if (Math.hypot(e.pos.x - c.x, e.pos.z - c.z) < 1.5 && e.pos.y < 2.6) {
+              e.score++;
+              c.on = false; c.t = 0.85;
+              if (c.g) c.g.visible = false;
+              if (e === player) SFX.coin();
+              if (e.score >= 12) return e;
+              break;
+            }
+          }
+        }
+        let live = 0, last = null;
+        for (const e of all) if (e.alive) { live++; last = e; }
+        if (live <= 1) return last || null;
+        return null;
+      }
+    };
+  },
+  botThink(bot, dt, st) {
+    let best = null, bd = 1e9;
+    for (const c of st.coins) {
+      if (!c.on) continue;
+      const d = Math.hypot(c.x - bot.pos.x, c.z - bot.pos.z);
+      if (d < bd) { bd = d; best = c; }
+    }
+    if (!best) { bot.vel.x *= 0.5; bot.vel.z *= 0.5; return; }
+    const dx = best.x - bot.pos.x, dz = best.z - bot.pos.z, d = Math.hypot(dx, dz) || 1;
+    manifest(bot, dx / d * bot.speed * 0.95, dz / d * bot.speed * 0.95, dt);
+  }
+});
+
+/* ---------- ⑥ 躲滚球 ---------- */
+function ballMaterial() {
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 128;
+  const g = c.getContext('2d');
+  g.fillStyle = '#7e8794'; g.fillRect(0, 0, 256, 128);
+  g.fillStyle = '#6a7280';
+  for (let i = 0; i < 4; i++) g.fillRect(i * 64 + 20, 0, 24, 128);
+  g.fillStyle = '#a9b3c1';
+  g.fillRect(0, 44, 256, 8);
+  g.fillRect(0, 76, 256, 8);
+  // 赤色警示环
+  g.fillStyle = '#d8452f';
+  g.fillRect(0, 57, 256, 14);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = THREE.RepeatWrapping;
+  if ('colorSpace' in t) t.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.MeshLambertMaterial({ map: t });
+}
+MINIGAMES.push({
+  id: 'ball', name: '躲滚球', cat: '生存',
+  desc: '石球从四面滚过来，被撞下台就淘汰，活到最后的人赢',
+  tip: '看球来的方向侧身闪开，别站在台边',
+  time: 55,
+  cam: { dist: 27, pitch: 0.88 },
+  build() {
+    clearWorld();
+    addBackdrop('sea');
+    FLOOR_TEX = 'plank'; FLOOR_CELL = 2.4;
+    addFloor(42, 42, 0, '#e5d3b0', 0, 0, { tint: '#ecdcbc' });
+    FLOOR_TEX = null;
+    edgeBase(42, 42, 0, 'wood', 5.2);
+    deckTrim(42, 42, 0, 'wood');
+    floorDecal(34, '#8a6338', 4);
+    // 四条出球道：石拱 + 深色洞口，球从洞里滚出来
+    const gates = [[0, -20.6, 0], [0, 20.6, Math.PI], [-20.6, 0, Math.PI / 2], [20.6, 0, -Math.PI / 2]];
+    for (const [gx, gz, ry] of gates) {
+      const grp = new THREE.Group();
+      grp.position.set(gx, 0, gz);
+      grp.rotation.y = ry;
+      const a = meshTex(7.2, 2.2, 1.6, 'rock', 0, 4.4, 0, { parent: grp });
+      a.castShadow = true;
+      meshTex(1.7, 5.2, 1.6, 'rock', -2.75, 2.6, 0, { parent: grp });
+      meshTex(1.7, 5.2, 1.6, 'rock', 2.75, 2.6, 0, { parent: grp });
+      meshTex(4.0, 4.2, 0.3, 'rock', 0, 2.1, -0.55, { parent: grp, tint: '#2a2f38' });
+      world.add(grp);
+    }
+    // 四角灯笼，标出场地边界
+    for (const [sx, sz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      meshTex(2.6, 5.4, 2.6, 'rock', sx * 19.2, 2.7, sz * 19.2);
+      block('lantern', sx * 19.2, 5.4, sz * 19.2, 1.6);
+    }
+    // 远处海上石柱，撑住背景
+    // 远处海上石柱太抢戏，先留白，靠海面和石拱撑氛围
+    const mat = ballMaterial();
+    return {
+      spawns: all.map((e, i) => [(i % 3 - 1) * 7, 0.2, (Math.floor(i / 3) - 1.5) * 5.5]),
+      st: { balls: [], timer: 3.4, wave: 0, mat, R: 1.5 },
+      update(dt) {
+        const st = this.st;
+        st.timer -= dt;
+        if (st.timer <= 0) {
+          st.wave++;
+          st.timer = Math.max(0.6, 2.4 - st.wave * 0.09);
+          const lvl = Math.min(1, st.wave / 24);
+          const spd = 8 + lvl * 9;
+          const lane = (Math.random() - 0.5) * 22;
+          const side = (Math.random() * 4) | 0;
+          let x, z, vx, vz;
+          if (side === 0) { x = lane; z = -20.6; vx = 0; vz = spd; }
+          else if (side === 1) { x = lane; z = 20.6; vx = 0; vz = -spd; }
+          else if (side === 2) { x = -20.6; z = lane; vx = spd; vz = 0; }
+          else { x = 20.6; z = lane; vx = -spd; vz = 0; }
+          const m = new THREE.Mesh(new THREE.SphereGeometry(st.R, 20, 16), st.mat);
+          m.position.set(x, st.R, z);
+          m.castShadow = true;
+          world.add(m);
+          st.balls.push({ m, x, z, vx, vz });
+        }
+        for (let i = st.balls.length - 1; i >= 0; i--) {
+          const b = st.balls[i];
+          b.x += b.vx * dt; b.z += b.vz * dt;
+          b.m.position.set(b.x, st.R, b.z);
+          b.m.rotation.x += b.vz * dt / st.R;
+          b.m.rotation.z -= b.vx * dt / st.R;
+          for (const e of all) {
+            if (!e.alive) continue;
+            const dx = e.pos.x - b.x, dz = e.pos.z - b.z;
+            if (dx * dx + dz * dz < 4.2 && e.pos.y < 2.8) {
+              e.alive = false; e.mesh.visible = false;
+              if (e === player) { banner('被 撞 出 局', '看球的方向闪开', 1000); showDead(); }
+              else banner(e.name + ' 出局', '', 700);
+            }
+          }
+          if (b.x < -26 || b.x > 26 || b.z < -26 || b.z > 26) {
+            world.remove(b.m);
+            b.m.geometry.dispose();
+            st.balls.splice(i, 1);
+          }
+        }
+        // 掉下台的也算出局
+        for (const e of all) {
+          if (e.alive && e.pos.y < -4) {
+            e.alive = false; e.mesh.visible = false;
+            if (e === player) showDead();
+          }
+        }
+        let live = 0, last = null;
+        for (const e of all) if (e.alive) { live++; last = e; }
+        if (live <= 1) return last || null;
+        return null;
+      }
+    };
+  },
+  botThink(bot, dt, st) {
+    let ax = 0, az = 0, danger = 0;
+    for (const b of st.balls) {
+      const rx = bot.pos.x - b.x, rz = bot.pos.z - b.z;
+      const closing = -(rx * b.vx + rz * b.vz);
+      if (closing <= 0) continue;
+      const d = Math.hypot(rx, rz);
+      const sp0 = Math.hypot(b.vx, b.vz) || 1;
+      const reach = 4 + sp0 * 0.85;
+      if (d > reach) continue;
+      const pl = sp0;
+      const px = -b.vz / pl, pz = b.vx / pl;
+      const side = (rx * px + rz * pz) >= 0 ? 1 : -1;
+      const w = (reach - d) / reach;
+      ax += px * side * w; az += pz * side * w;
+      danger = Math.max(danger, w);
+    }
+    const edge = Math.max(Math.abs(bot.pos.x), Math.abs(bot.pos.z));
+    if (edge > 15) { ax -= bot.pos.x * 0.16; az -= bot.pos.z * 0.16; danger = Math.max(danger, 0.3); }
+    if (danger > 0.02) {
+      const l = Math.hypot(ax, az) || 1;
+      manifest(bot, ax / l * bot.speed, az / l * bot.speed, dt);
+    } else {
+      manifest(bot, -bot.pos.x * 0.08, -bot.pos.z * 0.08, dt);
+    }
+  }
+});
+
 function manifest(bot, vx, vz, dt) {
   const target = Math.hypot(vx, vz);
   bot.vel.x += (vx - bot.vel.x) * Math.min(1, dt * 9);
@@ -7858,7 +8757,12 @@ function banner(big, sub, ms) {
   bannerTO = setTimeout(() => b.classList.remove('show'), ms || 1200);
 }
 function setTip(s) { elTip.innerHTML = s; }
+let lastTimerVal = -1;
 function setTimer(s, warn) {
+  if (s !== lastTimerVal) {
+    if (warn && s > 0 && s <= 3) SFX.tick();
+    lastTimerVal = s;
+  }
   elTimer.textContent = s;
   elTimer.classList.toggle('warn', !!warn);
 }
@@ -7878,7 +8782,7 @@ function flashScreen(css) {
   flashTO = setTimeout(() => { elFlash.style.opacity = '0'; }, 260);
 }
 const elDead = document.getElementById('dead');
-function showDead() { elDead.classList.add('show'); }
+function showDead() { SFX.dead(); elDead.classList.add('show'); }
 function hideDead() { elDead.classList.remove('show'); }
 function drawList() {
   elList.innerHTML = all.map(e => {
@@ -7886,7 +8790,7 @@ function drawList() {
     return '<div class="row' + (me ? ' me' : '') + (e.alive ? '' : ' dead') + '">' +
       '<i class="sw" style="background:' + e.colors.shirt + '"></i>' +
       '<span class="nm">' + e.name + '</span>' +
-      '<span class="st">' + (e.alive ? (G.phase === 'play' ? '存活' : '准备') : '淘汰') + '</span></div>';
+      '<span class="st">' + (e.alive ? (G.phase === 'play' ? (G.game && G.game.id === 'coin' ? e.score + ' 币' : '存活') : '准备') : '淘汰') + '</span></div>';
   }).join('');
 }
 
@@ -7906,26 +8810,35 @@ function pickNext() {
   return G.next;
 }
 
-function startHub(first) {
+function startHub(first, zone) {
+  zone = zone || (first ? 'lobby' : 'prep');
+  G.zone = zone;
   G.phase = 'hub';
   G.t = HUB_TIME;
   G.round++;
   elRound.textContent = G.round;
-  elPhase.textContent = '候 场';
+  elPhase.textContent = zone === 'lobby' ? '候 场' : '准 备 中';
   G.game = null; G.data = null;
-  buildHub();
+  if (zone === 'lobby') buildHub(); else buildPrep();
+  hubPlan();
   setLightState(null);
   hideDead();
   for (const e of all) { e.alive = true; e.mesh.visible = true; e.vel.set(0, 0, 0); }
-  camYaw = 0; camPitch = 0.46; camDist = 14.5;
+  camYaw = 0; camPitch = zone === 'lobby' ? 0.46 : 0.55; camDist = zone === 'lobby' ? 14.5 : 17.2;
+  if (innerWidth < 620 || innerWidth < innerHeight) {
+    camDist *= 1.32; camPitch = zone === 'lobby' ? 0.62 : 0.72;
+  }
   drawList();
+  netPubSync();
   const g = pickNext();
-  if (first) {
-    banner('欢迎来到 EPIC MINIGAMES', '下一轮：' + g.name + ' · ' + g.cat, 2200);
-    setTip('WASD 移动 · 空格跳 · 拖动鼠标转视角');
+  paintBoard(zone, g.name, g.desc);
+  slotState = { p: 0, ticked: [false, false, false] };
+  if (zone === 'lobby') {
+    banner('欢迎来到 小游戏合集', '下一轮：' + g.name + ' · ' + g.cat, 2200);
+    setTip(isTouch ? '左边摇杆移动 · 右边按钮跳 · 拖动空白处转视角' : 'WASD 移动 · 空格跳 · 拖动鼠标转视角');
   } else {
-    banner('下一轮：' + g.name, g.cat + ' · ' + g.desc, 2400);
-    setTip('下一轮 <b>' + g.name + '</b> · ' + g.desc);
+    banner('下一关：' + g.name, g.cat + ' · ' + g.desc, 2400);
+    setTip('下一关 <b>' + g.name + '</b> · ' + g.desc);
   }
 }
 
@@ -7938,6 +8851,7 @@ function startGame(g) {
   G.deadT = 0;
   G.data = g.build();
   document.getElementById('result').classList.remove('show');
+  document.getElementById('result').classList.remove('match');
   for (let i = 0; i < all.length; i++) {
     const e = all[i];
     const sp = G.data.spawns[i] || [0, 0, 0];
@@ -7947,6 +8861,7 @@ function startGame(g) {
     e.react = 0.4 + Math.random() * 0.5;
     e.caughtCool = 0;
     e.tgt = null;
+    e.score = 0;
   }
   elPhase.textContent = '准 备';
   setTimer(Math.ceil(g.time), false);
@@ -7959,6 +8874,8 @@ function startGame(g) {
   for (const b of bots) b.skill = 0.75 + Math.random() * 0.35;
   camYaw = 0; camPitch = 0.42;
   if (g.cam) { camPitch = g.cam.pitch || camPitch; camDist = g.cam.dist || camDist; }
+  if (innerWidth < 620 || innerWidth < innerHeight) { camDist *= 1.3; camPitch = Math.min(1.08, camPitch + 0.08); }
+  netPubSync();
 }
 
 function beginPlay() {
@@ -7966,45 +8883,317 @@ function beginPlay() {
   G.t = G.game.time;
   elPhase.textContent = G.game.name;
   banner('开 始', 'GO!', 800);
+  SFX.go();
   if (G.data && G.data.st && G.data.st.light) setLightState(G.data.st.light);
   drawList();
+  netPubSync();
 }
 
 let lastWinner = null;
 function endGame(winner) {
+  if (G.phase === 'end') return;
   G.phase = 'end';
-  G.t = END_TIME;
+  const isMe = winner === player;
+  const matchOver = G.round >= ROUNDS_PER_MATCH;   // 第 5 关打完 = 一局结束
+  G.t = matchOver ? 9.5 : END_TIME;
   lastWinner = winner;
   hideDead();
   setLightState(null);
-  const isMe = winner === player;
-  if (isMe) { SAVE.wins++; SAVE.coins += 30; }
-  else { SAVE.coins += 8; }
+  if (isMe) { SAVE.wins++; SAVE.coins += 30; G.mw++; G.mc += 30; SFX.win(); }
+  else { SAVE.coins += 8; G.mc += 8; SFX.lose(); }
+  if (winner) winner.mw = (winner.mw || 0) + 1;     // 本局各人的关数
   save();
   refreshWallet();
   // 排名：赢家 → 存活 → 其余
-  const rows = all.slice().sort((a, b) => {
-    if (a === winner) return -1;
-    if (b === winner) return 1;
-    if (a.alive !== b.alive) return a.alive ? -1 : 1;
-    return b.pos.z - a.pos.z;
-  });
-  document.getElementById('rtitle').textContent = isMe ? '你 赢 了！' : (winner ? winner.name + ' 赢 了' : '本轮结束');
-  document.getElementById('rsub').textContent = G.game.name + ' · ' + G.game.cat;
+  // 排名：一局结束看本局胜场，否则看本关
+  const rows = matchOver
+    ? all.slice().sort((a, b) => (b.mw || 0) - (a.mw || 0))
+    : all.slice().sort((a, b) => {
+        if (a === winner) return -1;
+        if (b === winner) return 1;
+        if (G.game.id === 'coin') return b.score - a.score;
+        if (a.alive !== b.alive) return a.alive ? -1 : 1;
+        return b.pos.z - a.pos.z;
+      });
+  document.getElementById('rtitle').textContent = matchOver
+    ? '本 局 结 束'
+    : (isMe ? '你 赢 了！' : (winner ? winner.name + ' 赢 了' : '本轮结束'));
+  document.getElementById('rsub').textContent = matchOver
+    ? '共 ' + ROUNDS_PER_MATCH + ' 关 · 你拿下 ' + G.mw + ' 关'
+    : G.game.name + ' · ' + G.game.cat + ' ·  第 ' + G.round + '/' + ROUNDS_PER_MATCH + ' 关';
   document.getElementById('rlist').innerHTML = rows.slice(0, 5).map((e, i) =>
     '<div class="rank' + (i === 0 ? ' first' : '') + '">' +
     '<span class="no">' + (i === 0 ? '<i class="ic trophy"></i>' : (i + 1)) + '</span>' +
     '<span class="nm">' + e.name + (e === player && e.name !== '你' ? '（你）' : '') + '</span>' +
-    '<span class="sc">' + (e === winner ? '胜' : (e.alive ? '存活' : '淘汰')) + '</span></div>'
+    '<span class="sc">' + (matchOver
+      ? (e.mw || 0) + ' 胜'
+      : (e === winner ? '胜' : (G.game.id === 'coin' ? e.score + ' 币' : (e.alive ? '存活' : '淘汰')))) + '</span></div>'
   ).join('');
-  document.getElementById('rcoin').innerHTML = '<i class="ic coin lg"></i><em>+' + (isMe ? 30 : 8) + '</em> 金币';
+  document.getElementById('rcoin').innerHTML = matchOver
+    ? '<i class="ic coin lg"></i><em>+' + G.mc + '</em> 金币 · 本局 ' + G.mw + ' 胜'
+    : '<i class="ic coin lg"></i><em>+' + (isMe ? 30 : 8) + '</em> 金币';
+  elResult.classList.toggle('match', matchOver);
   elResult.classList.add('show');
-  banner(isMe ? '第 一 名' : '结 束', '', 1200);
+  banner(matchOver ? '一 局 结 束' : (isMe ? '第 一 名' : '结 束'), '', matchOver ? 2200 : 1200);
+  if (matchOver) setTip('本局 ' + ROUNDS_PER_MATCH + ' 关打完 · 回大厅开新一局');
+  netPubSync();
+}
+
+/* 一局打完：重置关卡计数，回大厅重新开局 */
+function endMatch() {
+  elResult.classList.remove('show');
+  elResult.classList.remove('match');
+  G.round = 0; G.mw = 0; G.mc = 0;
+  G.next = null; G.lastId = null;
+  for (const e of all) e.mw = 0;
+  startHub(true, 'lobby');
 }
 
 function backToHub() {
   elResult.classList.remove('show');
+  elResult.classList.remove('match');
+  if (G.round >= ROUNDS_PER_MATCH) { endMatch(); return; }
   startHub(false);
+}
+
+/* ============================================================
+   10.5 联机（MQTT over WSS，房主权威 · 无后端，静态页也能连）
+   说明：同一房间里的真人共享回合、关卡与开局时间，能看到彼此走动；
+        机器人由各自本地补位，结算以房主广播为准。
+   ============================================================ */
+const NET = {
+  on: false, mode: null, room: '', id: '', topic: '', client: null,
+  peers: {}, posT: 0, syncT: 0, warnT: 0
+};
+const MQTT_SRC = [
+  'https://fastly.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
+  'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
+  'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'
+];
+function loadScriptOnce(src) {
+  return new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => res(true);
+    s.onerror = () => rej(new Error('load'));
+    document.head.appendChild(s);
+  });
+}
+async function netLoadMqtt() {
+  if (window.mqtt) return window.mqtt;
+  for (const s of MQTT_SRC) {
+    try { await loadScriptOnce(s); if (window.mqtt) return window.mqtt; } catch (e) {}
+  }
+  return null;
+}
+function netState(txt, good) {
+  const el = document.getElementById('netState');
+  if (!el) return;
+  el.textContent = txt;
+  el.style.color = good ? '#5ef07f' : '#8fb3dd';
+}
+function netPub(o) {
+  if (NET.on && NET.client) {
+    o.from = NET.id;
+    try { NET.client.publish(NET.topic, JSON.stringify(o)); } catch (e) {}
+  }
+}
+function netPubSync() {
+  if (NET.mode !== 'host') return;
+  const inGame = G.phase === 'intro' || G.phase === 'play' || G.phase === 'end';
+  netPub({
+    k: 'sync', ph: G.phase, t: +Math.max(0, G.t || 0).toFixed(1), round: G.round,
+    gid: inGame && G.game ? G.game.id : null,
+    wn: (G.phase === 'end' && lastWinner) ? lastWinner.name : ''
+  });
+}
+function netEv(o) { if (NET.on) { o.k = 'ev'; netPub(o); } }
+
+function netAddPeer(id, name, skin) {
+  if (NET.peers[id]) return NET.peers[id];
+  const e = new Entity(name || '玩家', PALETTE[all.length % PALETTE.length], false, skin || 'kaka');
+  e.netPeer = true;
+  e.pid = id;
+  e.netTarget = null;
+  e.netSpd = 0;
+  NET.peers[id] = e;
+  all.push(e);
+  drawList();
+  return e;
+}
+function netRemovePeer(id) {
+  const e = NET.peers[id];
+  if (!e) return;
+  scene.remove(e.mesh);
+  const i = all.indexOf(e);
+  if (i >= 0) all.splice(i, 1);
+  delete NET.peers[id];
+  drawList();
+}
+function netStop() {
+  if (NET.client) { try { netPub({ k: 'bye' }); NET.client.end(true); } catch (e) {} }
+  for (const id in NET.peers) netRemovePeer(id);
+  NET.on = false; NET.mode = null; NET.client = null; NET.peers = {};
+  netState('单机游玩', false);
+  document.getElementById('hostBtn').classList.remove('on');
+  document.getElementById('joinBtn').classList.remove('on');
+}
+async function netStart(mode) {
+  if (NET.on) { netStop(); SFX.click(); return; }
+  SFX.click();
+  const inp = document.getElementById('roomCode');
+  let room = (inp.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  if (!room) {
+    if (mode === 'host') {
+      room = Math.random().toString(36).slice(2, 6).toUpperCase();
+      inp.value = room;
+    } else { netState('先填房间码再加入', false); return; }
+  }
+  netState('连接中…', false);
+  const mq = await netLoadMqtt();
+  if (!mq) { netState('联机组件加载失败，可单人玩', false); return; }
+  NET.mode = mode;
+  NET.room = room;
+  NET.topic = 'xjh1/' + room;
+  NET.id = 'p' + Math.random().toString(36).slice(2, 7);
+  NET.name = (mode === 'host' ? '房主' : '玩家') + NET.id.slice(-2).toUpperCase();
+  NET.on = true;
+  const c = mq.connect('wss://broker.emqx.io:8084/mqtt', {
+    clientId: 'xjh_' + NET.id, clean: true, reconnectPeriod: 4000, connectTimeout: 9000
+  });
+  NET.client = c;
+  c.on('connect', () => {
+    c.subscribe(NET.topic, { qos: 0 });
+    netState('房间 ' + room + ' · ' + (mode === 'host' ? '房主' : '已加入'), true);
+    netPub({ k: mode === 'host' ? 'welcome' : 'hello', n: NET.name, s: SAVE.skin });
+    if (mode === 'host') { netPubSync(); netPub({ k: 'ping' }); }
+    document.getElementById('hostBtn').classList.toggle('on', mode === 'host');
+    document.getElementById('joinBtn').classList.toggle('on', mode === 'join');
+  });
+  c.on('message', (tp, buf) => {
+    let m = null;
+    try { m = JSON.parse(buf.toString()); } catch (e) { return; }
+    netHandle(m);
+  });
+  c.on('error', () => netState('连接异常 · 换个房间码试试', false));
+  c.on('close', () => { if (NET.on) netState('已断开', false); });
+}
+
+function netHandle(m) {
+  if (!m || m.from === NET.id) return;
+  NET.log = NET.log || [];
+  if (NET.log.length < 40) NET.log.push((m.k || '?') + '<' + String(m.from).slice(-3));
+  if (m.k === 'hello' || m.k === 'welcome') {
+    netAddPeer(m.from, m.n || '玩家', m.s);
+    // 房主回执，保证双方都能互相建档
+    if (m.k === 'hello') netPub({ k: 'welcome', n: NET.name, s: SAVE.skin });
+    if (NET.mode === 'host') netPubSync();
+    return;
+  }
+  if (m.k === 'bye') { netRemovePeer(m.from); return; }
+  if (m.k === 'p') {
+    const e = NET.peers[m.from] || netAddPeer(m.from, m.n || '玩家', m.s);
+    const px = e.netTarget ? e.netTarget.x : m.x, pz = e.netTarget ? e.netTarget.z : m.z;
+    e.netSpd = Math.min(9, Math.hypot(m.x - px, m.z - pz) / 0.08);
+    e.netTarget = { x: m.x, y: m.y, z: m.z, yaw: m.yaw };
+    e.alive = !!m.a;
+    e.mesh.visible = !!m.a;
+    if (!e.mesh.userData.model) attachModel(e.mesh, e.mesh.userData.modelKey);
+    return;
+  }
+  if (m.k === 'sync') { netApplySync(m); return; }
+  if (m.k === 'ev') { netApplyEvent(m); return; }
+}
+
+function netEnterGame() {
+  started = true;
+  document.body.classList.remove('pre');
+  const st = document.getElementById('start');
+  if (st) st.style.display = 'none';
+}
+
+function netApplySync(m) {
+  if (NET.mode !== 'guest') return;
+  NET.hostPh = m.ph;
+  if (m.gid) {
+    const g = MINIGAMES.filter(x => x.id === m.gid)[0];
+    if (!g) return;
+    const need = !G.game || G.game.id !== m.gid || G.phase === 'hub' || G.phase === 'end';
+    if (need) {
+      netEnterGame();
+      startGame(g);
+      G.t = m.t || g.time;
+      beginPlay();
+      G.t = m.t || g.time;
+      setTimer(Math.ceil(G.t), G.t < 6);
+    } else {
+      G.t = m.t;
+      elTimer.textContent = Math.ceil(Math.max(0, G.t));
+    }
+  } else if (m.ph === 'hub' && G.phase !== 'hub') {
+    netEnterGame();
+    startHub(false);
+    G.t = m.t;
+  }
+  if (m.ph === 'end' && G.phase !== 'end') {
+    const w = m.wn ? (all.filter(e => e.name === m.wn)[0] || null) : null;
+    endGame(w);
+    G.t = m.t;
+  }
+  // 房主名字对不上（没这个人）时，客人自己先按本地结果收尾
+  if (m.ph === 'end' && G.phase === 'end' && m.wn === '房主' && NET.peers[m.from]) {
+    // 房主自己赢了
+  }
+}
+
+function netApplyEvent(m) {
+  if (NET.mode !== 'guest') return;
+  const st = G.data && G.data.st;
+  if (!st) return;
+  if (m.e === 'light' && st.light && st.green && st.red) {
+    st.light = m.s;
+    st.timer = m.s === 'r' ? 2.0 : 2.8;
+    st.green.material.color.setHex(m.s === 'g' ? 0x2fdc63 : 0x1c3a24);
+    st.red.material.color.setHex(m.s === 'r' ? 0xff3030 : 0x5a1a1a);
+    setLightState(m.s);
+  }
+}
+
+function netSendPos() {
+  if (!NET.on || !started) return;
+  netPub({
+    k: 'p', n: NET.name, s: SAVE.skin,
+    x: +player.pos.x.toFixed(2), y: +player.pos.y.toFixed(2), z: +player.pos.z.toFixed(2),
+    yaw: +player.yaw.toFixed(2), a: player.alive ? 1 : 0
+  });
+}
+
+function netTick(dt) {
+  if (!NET.on) return;
+  NET.posT += dt;
+  if (NET.posT > 0.08) { NET.posT = 0; netSendPos(); }
+  if (NET.mode === 'host') { NET.syncT += dt; if (NET.syncT > 0.25) { NET.syncT = 0; netPubSync(); } }
+  for (const id in NET.peers) {
+    const e = NET.peers[id], tg = e.netTarget;
+    if (!tg) continue;
+    const k = Math.min(1, dt * 12);
+    e.pos.x += (tg.x - e.pos.x) * k;
+    e.pos.y += (tg.y - e.pos.y) * k;
+    e.pos.z += (tg.z - e.pos.z) * k;
+    let da = tg.yaw - e.yaw;
+    while (da > Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    e.yaw += da * Math.min(1, dt * 10);
+    e.mesh.position.copy(e.pos);
+    e.mesh.rotation.y = e.yaw;
+    const d = e.mesh.userData;
+    if (d.mixer) {
+      if (e.netSpd > 4.2) playClip(e.mesh, '100111');
+      else if (e.netSpd > 0.7) playClip(e.mesh, '100101');
+      else playClip(e.mesh, '100100');
+      d.mixer.update(dt);
+    }
+  }
 }
 
 /* ============================================================
@@ -8027,17 +9216,83 @@ function updatePlayer(dt) {
   player.step(dt);
 }
 
+/* 候场大厅的 NPC：不是在原地乱晃，而是各占一个点站一会儿，
+   偶尔跟别人换个位置走过去，站定后会转身看大屏、看身边的人 */
+const HUB_SPOTS = [
+  [-9.6, -6.0], [-4.8, -8.4], [0.2, -7.4], [4.9, -8.4], [9.6, -6.0],
+  [-11.2, 0.6], [11.2, 0.6],
+  [-7.6, 7.4], [0, 9.6], [7.6, 7.4]
+];
+function hubPlan() {
+  const idx = bots.map((b, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = (Math.random() * (i + 1)) | 0;
+    const t = idx[i]; idx[i] = idx[j]; idx[j] = t;
+  }
+  bots.forEach((b, i) => {
+    b.slot = idx[i] % HUB_SPOTS.length;
+    b.hmode = 'idle';
+    b.ht = 0.5 + Math.random() * 2.8;
+    b.hyaw = null;
+  });
+}
+
+function hubBot(b, dt) {
+  if (b.slot === undefined) hubPlan();
+  const sp = HUB_SPOTS[b.slot % HUB_SPOTS.length];
+  b.ht -= dt;
+  if (b.hmode === 'walk') {
+    const dx = sp[0] - b.pos.x, dz = sp[1] - b.pos.z;
+    const d = Math.hypot(dx, dz);
+    if (d < 0.55 || b.ht < -7) {
+      // 到了：停下来站一会儿
+      b.hmode = 'idle';
+      b.ht = 1.6 + Math.random() * 3.4;
+      b.hyaw = Math.random() < 0.6 ? Math.PI : (Math.random() - 0.5) * 2.0;
+    } else {
+      const spd = Math.min(b.speed * 0.55, d * 1.8);
+      manifest(b, dx / d * spd, dz / d * spd, dt);
+    }
+  } else {
+    b.vel.x *= Math.pow(0.02, dt);
+    b.vel.z *= Math.pow(0.02, dt);
+    if (b.hyaw === null) b.hyaw = Math.random() < 0.55 ? Math.PI : (Math.random() - 0.5) * 2.0;
+    // 站定后朝某处看；玩家凑到身边就转头看他
+    let yawTo = b.hyaw;
+    const pdx = player.pos.x - b.pos.x, pdz = player.pos.z - b.pos.z;
+    if (player.alive && Math.hypot(pdx, pdz) < 3.6) yawTo = Math.atan2(pdx, pdz);
+    let da = yawTo - b.yaw;
+    while (da > Math.PI) da -= Math.PI * 2;
+    while (da < -Math.PI) da += Math.PI * 2;
+    b.yaw += da * Math.min(1, dt * 5);
+    if (b.ht <= 0) {
+      // 挑一个同伴换位置：有目的地走过去，而不是原地打转
+      const others = bots.filter(o => o !== b);
+      const o = others[(Math.random() * others.length) | 0];
+      if (o && o.slot !== undefined) {
+        const t = b.slot; b.slot = o.slot; o.slot = t;
+        if (o.hmode === 'idle') { o.hmode = 'walk'; o.ht = 7; }
+        b.hmode = 'walk'; b.ht = 7;
+      } else {
+        b.ht = 2;
+      }
+    }
+    if (Math.random() < dt * 0.4) b.jump();
+  }
+}
+
 function updateBots(dt) {
   for (const b of bots) {
     if (!b.alive) continue;
     const st = G.data && G.data.st;
     if (G.phase === 'play' && st && G.game.botThink) {
       G.game.botThink(b, dt, st);
+    } else if (started && G.phase === 'hub') {
+      hubBot(b, dt);
     } else {
-      // 候场：慢慢晃
-      const a = performance.now() / 2600 + b.name.length;
-      manifest(b, Math.cos(a) * 1.8, Math.sin(a * 1.3) * 1.8, dt);
-      if (Math.random() < 0.002) b.jump();
+      // 其它时候原地站着，别自己乱晃
+      b.vel.x *= Math.pow(0.02, dt);
+      b.vel.z *= Math.pow(0.02, dt);
     }
     b.pos.x += b.vel.x * dt;
     b.pos.z += b.vel.z * dt;
@@ -8065,7 +9320,11 @@ function updateCamera(dt) {
   const onLava = G.game && G.game.id === 'lava';
   // 别让镜头掉到岩浆/海里：镜头高度留个下限
   const minY = player.alive ? -99 : (onLava ? 2 : 2.2);
-  const tx = fp.x, ty = Math.max(fp.y + 1.9, minY), tz = fp.z;
+  // 候场/准备间：镜头往房间中线收，主角偏一边时房间不会被看成斜的
+  const hubLock = started && G.phase === 'hub' && G.zone === 'prep';
+  const tx0 = hubLock ? fp.x * 0.22 : fp.x;
+  const tz0 = hubLock ? fp.z * 0.55 : fp.z;
+  const tx = tx0, ty = Math.max(fp.y + (hubLock ? 2.9 : 1.9), minY), tz = tz0;
   const cy = Math.cos(camPitch), sy = Math.sin(camPitch);
   _camFocus.set(tx, ty, tz);
   _camDir.set(Math.sin(camYaw) * cy, sy, Math.cos(camYaw) * cy).normalize();
@@ -8089,11 +9348,31 @@ function tick(now) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
 
+  if (paused) {
+    renderer.render(scene, camera);
+    requestAnimationFrame(tick);
+    return;
+  }
+  if (NET.on) netTick(dt);
+
   if (started) {
     if (G.phase === 'hub') {
       G.t -= dt;
       setTimer(Math.max(0, Math.ceil(G.t)), G.t < 4);
-      if (G.t <= 0) startGame(pickNext());
+      // 最后几秒：大屏变老虎机，抽下一关的玩法
+      if (G.t <= SLOT_TIME && G.next) {
+        if (!slotState) slotState = { p: 0, ticked: [false, false, false] };
+        slotState.p = Math.min(1, 1 - Math.max(0, G.t) / SLOT_TIME);
+        if (now - (slotState.drawn || 0) > 30) { paintSlot(G.zone, G.next.name, slotState.p); slotState.drawn = now; }
+        for (let k = 0; k < 3; k++) {
+          if (slotState.p >= SLOT_LOCK[k] && !slotState.ticked[k]) {
+            slotState.ticked[k] = true;
+            if (k === 2) { SFX.coin(); flashScreen('rgba(255,214,74,.42)'); } else SFX.tick();
+            if (isTouch && navigator.vibrate) try { navigator.vibrate(k === 2 ? 40 : 12); } catch (e) {}
+          }
+        }
+      }
+      if (G.t <= 0 && (!NET.on || NET.mode === 'host')) startGame(pickNext());
       updatePlayer(dt);
       updateBots(dt);
     } else if (G.phase === 'intro') {
@@ -8124,6 +9403,7 @@ function tick(now) {
         if (live.length) {
           if (G.game.id === 'redlight') w = live.slice().sort((a, b) => a.pos.z - b.pos.z)[0];
           else if (G.game.id === 'lava') w = live.slice().sort((a, b) => b.pos.y - a.pos.y)[0];
+          else if (G.game.id === 'coin') w = live.slice().sort((a, b) => b.score - a.score)[0];
         }
         endGame(w);
       }
@@ -8134,9 +9414,13 @@ function tick(now) {
       if (G.t <= 0) backToHub();
     }
   } else {
-    // 开始界面：镜头环绕
-    camYaw += dt * 0.25;
+    // 开始界面：镜头停在主角正前方，缓慢平移，身后就是城堡大厅
+    camYaw = Math.sin(now / 5400) * 0.26;
+    camPitch = 0.10 + Math.sin(now / 7300) * 0.015;
+    if (innerWidth < innerHeight) camDist = 7.4;
     updateCamera(dt);
+    // 主角偏到画面右侧，把画面重心让给左边的标题；竖屏时偏得少一点，别把人切出画面
+    camera.lookAt(_camFocus.x - (innerWidth < innerHeight ? 0.55 : 1.15), _camFocus.y + 0.02, _camFocus.z);
   }
 
   if (started) updateCamera(dt);
@@ -8153,27 +9437,56 @@ function drawListLite() {
 /* ============================================================
    12. 启动
    ============================================================ */
+const elBoot = document.getElementById('boot');
+const bootBar = document.getElementById('bootBar');
+const bootTxt = document.getElementById('bootTxt');
+function bootProgress(p, text) {
+  if (bootBar) bootBar.style.width = Math.round(p * 100) + '%';
+  if (text && bootTxt) bootTxt.textContent = text;
+}
+function bootDone() {
+  bootProgress(1, '就绪');
+  setTimeout(() => {
+    if (elBoot) elBoot.classList.add('off');
+    setTimeout(() => { if (elBoot && elBoot.parentNode) elBoot.parentNode.removeChild(elBoot); }, 620);
+  }, 240);
+}
+
 function bootScene() {
   buildHub();
+  hubPlan();
   refreshWallet();
+  const rt = document.getElementById('roundTotal');
+  if (rt) rt.textContent = ROUNDS_PER_MATCH;
+  drawChars();
   elPhase.textContent = '候 场';
   setTimer(0, false);
   drawList();
-  camYaw = 0;
+  // 开始界面：主角站在大厅里，镜头从正面拍他（身后是大屏、塔楼和城墙）
+  player.setPos(0, 0, -6.2);
+  player.yaw = 0;
+  camYaw = 0; camPitch = 0.10; camDist = 5.9;
+  camera.position.set(0, 2.5, -0.4);
+  camera.lookAt(0, 1.85, -6.2);
 }
 
 resize();
 requestAnimationFrame(tick);
 // 方块素材 + Kenney 场景素材都加载完再搭场景，避免静默缺件
 loadBlockKit(() => {
+  bootProgress(0.36, '载入城堡与松树…');
   loadKenneyKit(() => {
+    bootProgress(0.72, '点亮灯光…');
     if (!started) bootScene();
-    else if (G.phase === 'hub') buildHub();
+    else if (G.phase === 'hub') { if (G.zone === 'prep') buildPrep(); else buildHub(); }
+    bootDone();
   });
 });
 
 document.getElementById('go').addEventListener('click', () => {
+  SFX.boot(); SFX.go();
   document.getElementById('start').style.display = 'none';
+  document.body.classList.remove('pre');
   started = true;
   startHub(true);
   drawList();
@@ -8182,7 +9495,8 @@ document.getElementById('go').addEventListener('click', () => {
 /* 调试接口 */
 window.__EPIC = {
   G, player, bots, all, startHub, startGame, beginPlay, endGame, camera, world,
-  play: (id) => { const g = MINIGAMES.find(m => m.id === id); if (g) { started = true; document.getElementById('start').style.display = 'none'; startGame(g); beginPlay(); } },
+  SETTINGS, SAVE, NET, netStart, netStop, setPaused, pickSkin,
+  play: (id) => { const g = MINIGAMES.find(m => m.id === id); if (g) { started = true; document.body.classList.remove('pre'); document.getElementById('start').style.display = 'none'; startGame(g); beginPlay(); } },
   list: () => MINIGAMES.map(m => m.id)
 };
 </script>
