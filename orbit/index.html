@@ -406,6 +406,27 @@ svg .st{stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoi
   background:rgba(16,36,58,.72);color:var(--ink);font-size:13px;font-weight:800;
   letter-spacing:.2em}
 
+/* 暂停面板 */
+#pauseMenu{position:fixed;inset:0;z-index:27;display:none;align-items:center;justify-content:center;
+  background:rgba(2,7,13,.7);backdrop-filter:blur(3px)}
+#pauseMenu.show{display:flex}
+#pauseMenu .panel{width:min(400px,calc(100% - 28px));max-height:calc(100% - 36px);overflow-y:auto;
+  padding:20px 20px 16px;border-radius:18px;background:var(--g2);
+  border:1px solid var(--line);box-shadow:var(--sh-lg)}
+#pauseMenu h2{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:800;
+  letter-spacing:.16em;margin-bottom:4px;color:var(--ink)}
+#pauseMenu h2:before{content:"";width:3px;height:15px;border-radius:2px;
+  background:linear-gradient(180deg,var(--acc),var(--acc-d));
+  box-shadow:0 0 10px rgba(92,200,255,.5)}
+#pauseMenu .row{display:flex}
+#pauseMenu .row b{color:var(--acc);font-size:12.5px}
+#pauseBtn{position:fixed;z-index:14;right:18px;bottom:74px;width:44px;height:44px;border-radius:14px;
+  display:flex;align-items:center;justify-content:center;pointer-events:auto;
+  border:2px solid var(--line2);border-bottom:4px solid #0a1117;background:#16222e;color:#cfe6ff;
+  box-shadow:0 6px 16px rgba(0,0,0,.3)}
+#pauseBtn svg{width:20px;height:20px;pointer-events:none}
+#pauseBtn:active{transform:translateY(3px);border-bottom-width:2px}
+
 #elevatorBtn{position:fixed;z-index:14;display:none;bottom:92px;left:50%;
   transform:translateX(-50%);pointer-events:auto;padding:9px 22px;border-radius:999px;
   border:1px solid var(--line2);background:rgba(11,26,42,.88);color:var(--ink);
@@ -545,6 +566,9 @@ svg .st{stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoi
   #settingsBtn{right:10px;top:calc(env(safe-area-inset-top,0px) + 46px);
     width:36px;height:36px;border-radius:11px;bottom:auto}
   #settingsBtn svg{width:17px;height:17px}
+  #pauseBtn{right:10px;top:calc(env(safe-area-inset-top,0px) + 88px);bottom:auto;
+    width:36px;height:36px;border-radius:11px}
+  #pauseBtn svg{width:15px;height:15px}
 
   #roundInfo{left:9px;top:calc(env(safe-area-inset-top,0px) + 48px);height:29px;
     padding:0 1px;max-width:calc(100% - 120px);overflow:hidden}
@@ -1443,6 +1467,7 @@ body.is-start #mobile,body.is-start #disasterWarning{display:none!important}
     <h2>游戏设置</h2>
     <div class="row"><span>画质档位</span><select id="qualitySel"><option value="low">低端手机</option><option value="mid">中等</option><option value="high">高画质</option></select></div>
     <div class="row"><span>音效</span><button id="soundToggle" type="button">开启</button></div>
+    <div class="row"><span>主音量</span><input id="volRange" type="range" min="0" max="100" step="5" value="72"></div>
     <div class="row"><span>镜头灵敏度</span><input id="sensRange" type="range" min="0.5" max="1.5" step="0.05" value="1"></div>
     <div class="row"><span>摇杆死区</span><input id="deadRange" type="range" min="0" max="0.35" step="0.01" value="0.12"></div>
     <div class="row"><span>视角模式</span><button id="lookModeBtn" type="button">自由拖拽</button></div>
@@ -1454,6 +1479,21 @@ body.is-start #mobile,body.is-start #disasterWarning{display:none!important}
     <button class="closeSet" id="closeSettings" type="button">关闭</button>
   </div>
 </div>
+
+<div id="pauseMenu">
+  <div class="panel">
+    <h2>已 暂 停</h2>
+    <div class="row"><span>当前进度</span><b id="pmState">大厅</b></div>
+    <div class="row"><span>继续游戏</span><button id="pmResume" type="button">继续</button></div>
+    <div class="row"><span>游戏设置</span><button id="pmSettings" type="button">打开</button></div>
+    <div class="row"><span>重来本回合</span><button id="pmRestart" type="button">重来</button></div>
+    <div class="row"><span>返回大厅</span><button id="pmLobby" type="button">返回</button></div>
+    <div class="help">按 Esc / P 可以随时暂停与继续。暂停时计时、灾害和 AI 全部停住。</div>
+    <button class="closeSet" id="pmClose" type="button">继续游戏</button>
+  </div>
+</div>
+<button id="pauseBtn" type="button" aria-label="暂停"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="13" y="10" width="7.5" height="28" rx="2.4" fill="currentColor"/><rect x="27.5" y="10" width="7.5" height="28" rx="2.4" fill="currentColor"/></svg></button>
+
 <div id="mobile"><div class="joy" id="joy"><div class="knob" id="knob"></div></div><div class="lookPad" id="lookPad"></div><div class="lookGuide" id="lookGuide"></div><div class="ab"><button id="btnRun" type="button" aria-label="加速"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="29.6" cy="10.6" r="4.1" fill="currentColor" stroke="none"/><path class="st" d="M28.4 15L21.6 24.4"/><path class="st" d="M28.6 17L34.8 21.4"/><path class="st" d="M28.4 17.2L23.6 12.2"/><path class="st" d="M21.6 24.4L27.8 29.4L26.2 35.2"/><path class="st" d="M21.6 24.4L14.8 30.8"/><path class="st" d="M8.2 17.6h6.4"/><path class="st" d="M5.8 24.6h6.4"/><path class="st" d="M8.2 31.6h6"/></svg></button><button id="btnJump" type="button" aria-label="跳跃"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="25.4" cy="10.4" r="4.3" fill="currentColor" stroke="none"/><path class="st" d="M25.4 15L23.8 25.2"/><path class="st" d="M25.6 16.8L32.6 11.4"/><path class="st" d="M25.6 17.2L18.2 13.6"/><path class="st" d="M23.8 25L29.6 30.2"/><path class="st" d="M23.8 25L17.6 30.6"/><path class="st" d="M11 40.6h6.4"/><path class="st" d="M30.4 40.6h6.4"/></svg></button></div></div>
 
 <script>
@@ -1464,7 +1504,7 @@ window.addEventListener('error', function (e) {
   var box = document.getElementById('loading');
   if (!box) return;
   box.style.display = 'flex';
-  box.textContent = '三维引擎加载失败，请检查网络（依赖 cdn.jsdelivr.net）';
+  box.textContent = '三维引擎加载失败，请检查网络后刷新';
 }, true);
 </script>
 
@@ -1524,6 +1564,9 @@ const SETTINGS = {
   lookRightOnly: false
 };
 if (isTouchDevice) document.body.classList.add('touch-device');
+// 设置项本地保存：下次打开还是上次的音量/画质/灵敏度
+try { Object.assign(SETTINGS, JSON.parse(localStorage.getItem('nds_set') || '{}')); } catch (e) {}
+function saveSettings() { try { localStorage.setItem('nds_set', JSON.stringify(SETTINGS)); } catch (e) {} }
 
 const clamp = (v,a,b)=>Math.max(a,Math.min(b,v));
 const rnd   = (a,b)=>a+Math.random()*(b-a);
@@ -5694,10 +5737,25 @@ function flashRed(){
    音效（用户点击后初始化，符合浏览器自动播放策略）
    ============================================================ */
 let audioCtx = null;
+let audioMaster = null;
+function masterBus(){
+  if (!audioCtx) return null;
+  if (!audioMaster){
+    audioMaster = audioCtx.createGain();
+    audioMaster.gain.value = SETTINGS.sound ? SETTINGS.volume : 0;
+    audioMaster.connect(audioCtx.destination);
+  }
+  return audioMaster;
+}
+function applyVolume(){
+  if (audioMaster) audioMaster.gain.value = SETTINGS.sound ? SETTINGS.volume : 0;
+}
 function ensureAudio(){
   if (!SETTINGS.sound) return;
   audioCtx ||= new (window.AudioContext || window.webkitAudioContext)();
   if (audioCtx.state === 'suspended') audioCtx.resume();
+  masterBus();
+  applyVolume();
 }
 
 /* BGM 合成音乐 */
@@ -5729,7 +5787,7 @@ function bgmStart(phase) {
       g.gain.setValueAtTime(0.001, t);
       g.gain.exponentialRampToValueAtTime(0.045, t + 0.02);
       g.gain.exponentialRampToValueAtTime(0.001, t + (tempo / 1000) * 0.85);
-      o.connect(g); g.connect(audioCtx.destination);
+      o.connect(g); g.connect(masterBus() || audioCtx.destination);
       o.start(t); o.stop(t + tempo / 1000);
     }
   }, tempo);
@@ -5749,7 +5807,7 @@ function tone(freq, dur, type='sine', gain=0.08, slide=1){
   o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * slide), now + dur);
   g.gain.setValueAtTime(gain * SETTINGS.volume, now);
   g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-  o.connect(g).connect(audioCtx.destination);
+  o.connect(g).connect(masterBus() || audioCtx.destination);
   o.start(now); o.stop(now + dur);
 }
 function noise(dur, gain=0.04){
@@ -5762,7 +5820,7 @@ function noise(dur, gain=0.04){
   const g = audioCtx.createGain();
   g.gain.setValueAtTime(gain * SETTINGS.volume, audioCtx.currentTime);
   g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-  src.buffer = buf; src.connect(g).connect(audioCtx.destination); src.start();
+  src.buffer = buf; src.connect(g).connect(masterBus() || audioCtx.destination); src.start();
 }
 function playSfx(name){
   if (!SETTINGS.sound) return;
@@ -8026,7 +8084,53 @@ document.getElementById('settingsBtn').addEventListener('click', e=>{ e.stopProp
 document.getElementById('closeSettings').addEventListener('click', ()=>settingsEl.style.display='none');
 settingsEl.addEventListener('click', e=>{ if(e.target===settingsEl) settingsEl.style.display='none'; });
 qualitySel.addEventListener('change', ()=>{ SETTINGS.quality=qualitySel.value; qualityManual=true; applyQuality(); });
-soundToggle.addEventListener('click', ()=>{ SETTINGS.sound=!SETTINGS.sound; soundToggle.textContent=SETTINGS.sound?'开启':'关闭'; if(SETTINGS.sound){ ensureAudio(); playSfx('start'); } else { bgmStop(); } });
+soundToggle.addEventListener('click', ()=>{ SETTINGS.sound=!SETTINGS.sound; soundToggle.textContent=SETTINGS.sound?'开启':'关闭'; if(SETTINGS.sound){ ensureAudio(); playSfx('start'); } else { bgmStop(); } applyVolume(); saveSettings(); });
+
+/* ---- 主音量 ---- */
+const volRange = document.getElementById('volRange');
+volRange.value = Math.round((SETTINGS.volume == null ? 0.72 : SETTINGS.volume) * 100);
+volRange.addEventListener('input', ()=>{
+  SETTINGS.volume = clamp(parseInt(volRange.value, 10) / 100, 0, 1);
+  applyVolume();
+});
+volRange.addEventListener('change', saveSettings);
+
+/* ---- 暂停：真停，计时/灾害/AI 全冻结 ---- */
+var pausedMenu = false;
+const pauseEl = document.getElementById('pauseMenu');
+function setPausedMenu(v){
+  pausedMenu = !!v;
+  pauseEl.classList.toggle('show', pausedMenu);
+  if (pausedMenu){
+    const nm = { lobby:'大厅待场', prep:'准备出发', disaster:'灾害进行中', result:'本回合结算' }[G.state] || '游戏中';
+    document.getElementById('pmState').textContent = nm + ' · 第 ' + G.round + ' 回合';
+    if (audioCtx && audioCtx.state === 'running') audioCtx.suspend();
+  } else {
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    lastT = performance.now();
+  }
+  playSfx('pick');
+}
+document.getElementById('pauseBtn').addEventListener('click', e=>{ e.stopPropagation(); setPausedMenu(!pausedMenu); });
+document.getElementById('pmResume').addEventListener('click', ()=>setPausedMenu(false));
+document.getElementById('pmClose').addEventListener('click', ()=>setPausedMenu(false));
+document.getElementById('pmSettings').addEventListener('click', ()=>{ settingsEl.style.display='flex'; });
+document.getElementById('pmRestart').addEventListener('click', ()=>{
+  setPausedMenu(false);
+  setState(G.state === 'lobby' ? 'lobby' : 'prep');
+});
+document.getElementById('pmLobby').addEventListener('click', ()=>{
+  setPausedMenu(false);
+  setState('lobby');
+});
+addEventListener('keydown', e=>{
+  if (e.key === 'Escape' || e.key === 'p' || e.key === 'P'){
+    if (skOpen || settingsEl.style.display === 'flex') return;
+    if (!started) return;
+    e.preventDefault();
+    setPausedMenu(!pausedMenu);
+  }
+});
 sensRange.addEventListener('input', ()=>{ SETTINGS.sensitivity=parseFloat(sensRange.value); });
 deadRange.addEventListener('input', ()=>{ SETTINGS.joyDead=parseFloat(deadRange.value); });
 lookModeBtn.addEventListener('click', ()=>{ SETTINGS.freeLook=!SETTINGS.freeLook; lookModeBtn.textContent=SETTINGS.freeLook?'自由拖拽':'固定视角'; });
@@ -8477,6 +8581,7 @@ function netTick(dt) {
 addEventListener('beforeunload', () => { try { if (NET.connected) netSend('bye'); } catch (e) {} });
 window.__NET = NET;   // 调试/自动化测试入口
 window.__DBG = { itemBoxes, spawnItemBox, clearItemBoxes, setState, G, player, camera, scene, THREE, isIndoor, colliders,
+  pause: (v)=>setPausedMenu(v), pausedNow: ()=>pausedMenu, settings: SETTINGS,
   matchRes, MATCH_ROUNDS, voteState, showFinalPanel, resetMatch, scoreData, STATS, commitMatchStats,
   boards: lobbyBoards,
   joinState: () => [joinPhase, +joinT.toFixed(2)],
@@ -8541,6 +8646,11 @@ function updateIndoorTip(){
 }
 
 function loop(now){
+  if (pausedMenu){
+    lastT = now;
+    renderer.render(scene, camera);
+    return;
+  }
   const dt = Math.min((now - lastT) / 1000, 0.05);
   lastT = now;
 

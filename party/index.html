@@ -61,6 +61,26 @@ canvas#app{display:block;width:100%;height:100%}
 #dead.show{display:grid}
 #dead div{font-size:clamp(26px,4vw,46px);font-weight:900;letter-spacing:.1em;
   color:#ff8b8b;text-shadow:0 5px 0 #4a1010,0 12px 30px rgba(0,0,0,.5)}
+
+/* 观战条：淘汰后贴在顶栏下方，不挡画面 */
+#specBar{position:fixed;left:50%;top:92px;transform:translate(-50%,-8px);
+  display:none;align-items:center;gap:10px;z-index:7;pointer-events:none;
+  padding:7px 16px;border-radius:999px;background:rgba(10,20,38,.82);
+  border:2px solid rgba(255,139,139,.55);font-size:12px;font-weight:900;letter-spacing:.1em;
+  color:#ffd3d3;transition:opacity .2s,transform .2s;opacity:0}
+#specBar.show{display:flex;opacity:1;transform:translate(-50%,0)}
+#specBar b{color:#ff8b8b;letter-spacing:.18em}
+#specBar span{color:#fff}
+#specBar em{font-style:normal;color:#8fb2dd;font-weight:800;letter-spacing:.06em}
+
+/* 3-2-1 倒计时 */
+#count{position:fixed;inset:0;display:none;place-items:center;z-index:8;pointer-events:none}
+#count.show{display:grid}
+#count b{font-size:clamp(90px,17vw,190px);font-weight:900;line-height:1;color:#fff;margin-top:17vh;
+  text-shadow:0 8px 0 #12325e,0 20px 50px rgba(0,0,0,.55);
+  animation:cdPop .62s ease-out both}
+#count b.go{color:#ffe14d;font-size:clamp(64px,12vw,140px);letter-spacing:.1em}
+@keyframes cdPop{0%{transform:scale(.55);opacity:0}45%{transform:scale(1.12);opacity:1}100%{transform:scale(1);opacity:.92}}
 #phase{font-size:12px;letter-spacing:.24em;color:#bcd6ff;font-weight:900}
 #timer{font-size:clamp(30px,4.6vw,52px);font-weight:900;line-height:1;
   text-shadow:0 4px 0 #12325e,0 8px 18px rgba(0,0,0,.4)}
@@ -135,9 +155,12 @@ canvas#app{display:block;width:100%;height:100%}
 #go:hover{filter:brightness(1.06)}
 #go:active{transform:translateY(5px);box-shadow:0 2px 0 #a86f00}
 #keys{margin-top:22px;color:#93b4dd;font-size:12px;font-weight:800;letter-spacing:.06em;line-height:1.9}
+#career{margin-top:10px;color:#9fc0e8;font-size:12px;font-weight:800;letter-spacing:.1em}
+#career b{color:#ffd447;font-size:14px;margin:0 2px}
 #start .hint{position:fixed;right:26px;bottom:22px;color:#9fc0e8;font-size:11px;font-weight:800;letter-spacing:.16em;opacity:.88}
 #start .hint b{color:#ffd447;font-weight:900}
 body.pre #top,body.pre #list,body.pre #tip,body.pre #nextBox{display:none}
+body.pod #list,body.pod #timer,body.pod #light,body.pod #nextBox{display:none}
 
 /* ---------- 加载 ---------- */
 #boot{position:fixed;inset:0;z-index:40;display:grid;place-items:center;
@@ -349,6 +372,8 @@ body.pre #jstick,body.pre #jump{display:none}
 <div id="list"></div>
 <div id="flash"></div>
 <div id="dead"><div>你 被 淘 汰 了</div></div>
+<div id="specBar"><b>观 战 中</b><span id="specName">—</span><em>← → 切换</em></div>
+<div id="count"></div>
 <div id="banner"><div class="big"></div><div class="sub"></div></div>
 <div id="tip">WASD 移动 · 空格跳 · 拖动鼠标转视角</div>
 
@@ -366,9 +391,10 @@ body.pre #jstick,body.pre #jump{display:none}
   <div class="in">
     <div class="kicker">MINI GAME COLLECTION</div>
     <h1>小游戏<em>合集</em></h1>
-    <p>一局 5 关，每关换一个玩法，抢第一拿金币<br>红灯绿灯 · 岩浆上涨 · 颜色匹配 · 塌陷方块 · 抢金币 · 躲滚球</p>
+    <p>一局 5 关，每关换一个玩法，抢第一拿金币<br>红灯绿灯 · 岩浆上涨 · 颜色匹配 · 塌陷方块 · 抢金币 · 躲滚球 · 擂台推人 · 占点之王</p>
     <div class="rule"></div>
     <button id="go">开 始 游 戏</button>
+    <div id="career">生涯 <b id="cMatch">0</b> 场 &nbsp;·&nbsp; 最佳连胜 <b id="cBest">0</b> 场</div>
     <div id="keys">WASD / 摇杆 移动 &nbsp;·&nbsp; 空格 / 按钮 跳 &nbsp;·&nbsp; 拖动 转视角</div>
     <div class="chars" id="chars"></div>
     <div class="netrow">
@@ -378,7 +404,7 @@ body.pre #jstick,body.pre #jump{display:none}
       <span id="netState">单机游玩</span>
     </div>
   </div>
-  <div class="hint">大厅候场 · 12 秒自动开局 &nbsp;·&nbsp; <b id="ver">v5 · 一局 5 关 / 抽奖</b></div>
+  <div class="hint">大厅候场 · 12 秒自动开局 &nbsp;·&nbsp; <b id="ver">v6 · 一局 5 关 / 抽奖 / 观战 / 颁奖</b></div>
 </div>
 
 <div id="jstick"><i></i></div>
@@ -7314,6 +7340,11 @@ const keys = Object.create(null);
 addEventListener('keydown', e => {
   keys[e.code] = true;
   if (e.code === 'Space') e.preventDefault();
+  // 观战时用方向键/QE 换人看
+  if (started && G.phase === 'play' && !player.alive &&
+      (e.code === 'ArrowLeft' || e.code === 'ArrowRight' || e.code === 'KeyQ' || e.code === 'KeyE')) {
+    cycleSpec(e.code === 'ArrowRight' || e.code === 'KeyE' ? 1 : -1);
+  }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 
@@ -7413,8 +7444,9 @@ loadMiniWorldModels(() => {
 
 const SAVE_KEY = 'epic_mg_v1';
 const SAVE = (() => {
-  try { return Object.assign({ coins: 0, wins: 0 }, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); }
-  catch (e) { return { coins: 0, wins: 0 }; }
+  const def = { coins: 0, wins: 0, matches: 0, streak: 0, bestStreak: 0 };
+  try { return Object.assign(def, JSON.parse(localStorage.getItem(SAVE_KEY) || '{}')); }
+  catch (e) { return def; }
 })();
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(SAVE)); } catch (e) {} }
 
@@ -7598,6 +7630,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 const ROUNDS_PER_MATCH = 5;          // 一局 = 5 关
+const PODIUM_TIME = 7.4;             // 颁奖典礼时长
+const PODIUM_LOOK = new THREE.Vector3(0, 2.35, 0);
 
 const G = {
   phase: 'idle',    // idle | hub | intro | play | end
@@ -8722,6 +8756,165 @@ MINIGAMES.push({
   }
 });
 
+/* ---------- ⑦ 擂台推人 ---------- */
+MINIGAMES.push({
+  id: 'sumo', name: '擂台推人', cat: '对抗',
+  desc: '悬空擂台没有围栏，撞上去把对手顶下去，最后一个站着的赢',
+  tip: '迎着对手冲撞最有效；站台边容易被一波顶飞',
+  time: 50,
+  cam: { dist: 30, pitch: 0.64 },
+  build() {
+    clearWorld();
+    addBackdrop('sea');
+    FLOOR_TEX = 'brick'; FLOOR_CELL = 3;
+    addFloor(22, 22, 3, '#e8dcc2', 0, 0, { tint: '#efe1c4' });
+    FLOOR_TEX = null;
+    edgeBase(22, 22, 3, 'rock', 5.6);
+    deckTrim(22, 22, 3, 'wood');
+    floorDecal(17, '#a8803f', 3);
+    for (const [sx, sz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      kpiece('towerBase', sx * 9.6, 3, sz * 9.6, 1.7);
+      meshTex(1.1, 2.6, 1.1, 'rock', sx * 9.6, 4.3, sz * 9.6, { tint: '#8e99a8' });
+      block('flag', sx * 9.6, 5.6, sz * 9.6, 2.0);
+      // 台边四个战旗，远处看也知道这是个擂台
+      const fx = sx * 10.4, fz = sz * 10.4;
+      meshTex(0.34, 3.2, 0.34, 'wood', fx, 4.6, fz, { tint: '#7a4a22' });
+      meshTex(2.2, 1.3, 0.16, 'flag', fx + 1.0, 5.6, fz, { tint: sx > 0 ? '#d8452f' : '#2a9bb8' });
+    }
+    return {
+      spawns: all.map((e, i) => {
+        const a = i / all.length * Math.PI * 2;
+        return [Math.cos(a) * 6.5, 3.2, Math.sin(a) * 6.5];
+      }),
+      st: { hit: {}, clock: 0 },
+      update(dt) {
+        const st = this.st;
+        st.clock += dt;
+        const live = all.filter(e => e.alive);
+        for (let i = 0; i < live.length; i++) {
+          for (let j = i + 1; j < live.length; j++) {
+            const a = live[i], b = live[j];
+            const dx = b.pos.x - a.pos.x, dz = b.pos.z - a.pos.z;
+            const d = Math.hypot(dx, dz) || 0.001;
+            if (d > 2.0 || Math.abs(a.pos.y - b.pos.y) > 1.8) continue;
+            const nx = dx / d, nz = dz / d;
+            const overlap = (2.0 - d) * 0.5;
+            a.pos.x -= nx * overlap; a.pos.z -= nz * overlap;
+            b.pos.x += nx * overlap; b.pos.z += nz * overlap;
+            // 一次碰撞只给一次冲量（0.5 秒冷却），否则每帧加力会被 AI 的转向抵消
+            const key = all.indexOf(a) + '_' + all.indexOf(b);
+            if (st.clock - (st.hit[key] || -9) < 0.5) continue;
+            st.hit[key] = st.clock;
+            const av = Math.max(0, a.vel.x * nx + a.vel.z * nz);
+            const bv = Math.max(0, -(b.vel.x * nx + b.vel.z * nz));
+            const kb = 5.2 + Math.max(av, 2.2) * 1.05;
+            const ka = 5.2 + Math.max(bv, 2.2) * 1.05;
+            b.vel.x += nx * kb; b.vel.z += nz * kb;
+            a.vel.x -= nx * ka; a.vel.z -= nz * ka;
+            if (a.isBot) a.stun = 0.45;
+            if (b.isBot) b.stun = 0.45;
+            if (a === player || b === player) { SFX.land(); if (isTouch && navigator.vibrate) try { navigator.vibrate(18); } catch (e) {} }
+          }
+        }
+        const live2 = all.filter(e => e.alive);
+        if (live2.length <= 1) return live2[0] || null;
+        return null;
+      }
+    };
+  },
+  botThink(bot, dt) {
+    if (bot.stun > 0) { bot.stun -= dt; return; }
+    let best = null, bd = 1e9;
+    for (const o of all) {
+      if (o === bot || !o.alive) continue;
+      const d = Math.hypot(o.pos.x - bot.pos.x, o.pos.z - bot.pos.z);
+      if (d < bd) { bd = d; best = o; }
+    }
+    if (!best) { bot.vel.x *= 0.6; bot.vel.z *= 0.6; return; }
+    const dx = best.pos.x - bot.pos.x, dz = best.pos.z - bot.pos.z;
+    const d = Math.hypot(dx, dz) || 1;
+    let vx = dx / d * bot.speed * 1.08, vz = dz / d * bot.speed * 1.08;
+    // 自己快掉下去时先往回找中心
+    const edge = Math.max(Math.abs(bot.pos.x), Math.abs(bot.pos.z));
+    if (edge > 8.6) { vx = vx * 0.25 - bot.pos.x * 0.9; vz = vz * 0.25 - bot.pos.z * 0.9; }
+    manifest(bot, vx, vz, dt);
+  }
+});
+
+/* ---------- ⑧ 占点之王 ---------- */
+MINIGAMES.push({
+  id: 'koth', name: '占点之王', cat: '争夺',
+  desc: '中央高台是唯一的得分点，站上去就一直加分，先到 12 分的人赢',
+  tip: '高台四面都能上，被顶下去别恋战，绕一圈再冲',
+  time: 55,
+  cam: { dist: 27, pitch: 0.86 },
+  build() {
+    clearWorld();
+    addBackdrop('sea');
+    FLOOR_TEX = 'brick'; FLOOR_CELL = 3;
+    addFloor(34, 34, 0, '#e8dcc2', 0, 0, { tint: '#efe1c4' });
+    FLOOR_TEX = null;
+    edgeBase(34, 34, 0, 'rock', 4.6);
+    deckTrim(34, 34, 0, 'wood');
+    floorDecal(27, '#a8803f', 4);
+    // 中央高台 + 四面台阶
+    meshTex(10.4, 1.2, 10.4, 'brick', 0, 0.6, 0, { tint: '#cfd8e6' });
+    block('flag', 0, 1.2, -3.6, 2.4);
+    for (const [x, z, w, d] of [[0, 6.2, 3.0, 2.6], [0, -6.2, 3.0, 2.6], [6.2, 0, 2.6, 3.0], [-6.2, 0, 2.6, 3.0]]) {
+      meshTex(w, 0.6, d, 'brick', x, 0.3, z, { tint: '#b9c6d8' });
+      floors.push({ x0: x - w / 2, x1: x + w / 2, z0: z - d / 2, z1: z + d / 2, top: 0.6 });
+    }
+    floors.push({ x0: -5.2, x1: 5.2, z0: -5.2, z1: 5.2, top: 1.2 });
+    // 高台上的发光圈，站进去才算分
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(4.2, 4.9, 48),
+      new THREE.MeshBasicMaterial({ color: 0xffd447, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })
+    );
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(0, 1.24, 0);
+    world.add(ring);
+    // 四角看台
+    for (const [sx, sz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+      kpiece('towerBase', sx * 14.2, 0, sz * 14.2, 2.2);
+      kpiece('towerTop', sx * 14.2, 2.3, sz * 14.2, 2.2);
+    }
+    return {
+      spawns: all.map((e, i) => {
+        const a = i / all.length * Math.PI * 2 + 0.3;
+        return [Math.cos(a) * 12.6, 0.2, Math.sin(a) * 12.6];
+      }),
+      st: { ring },
+      update(dt) {
+        const st = this.st;
+        st.ring.material.opacity = 0.35 + Math.sin(performance.now() / 320) * 0.18;
+        for (const e of all) {
+          if (!e.alive) continue;
+          if (Math.abs(e.pos.x) < 4.8 && Math.abs(e.pos.z) < 4.8 && e.pos.y > 0.95) {
+            e.score = (e.score || 0) + dt * 2.2;
+            if (e === player && Math.random() < dt * 3) SFX.tick();
+            if (e.score >= 12) return e;
+          }
+        }
+        const live = all.filter(e => e.alive);
+        if (live.length <= 1) return live[0] || null;
+        return null;
+      }
+    };
+  },
+  botThink(bot, dt) {
+    const inZone = Math.abs(bot.pos.x) < 4.0 && Math.abs(bot.pos.z) < 4.0 && bot.pos.y > 0.9;
+    if (inZone) {
+      // 已经在圈里：小范围绕圈，别被顶下去
+      const t = performance.now() / 900 + bot.name.length;
+      manifest(bot, Math.cos(t) * bot.speed * 0.45, Math.sin(t) * bot.speed * 0.45, dt);
+      return;
+    }
+    const dx = -bot.pos.x, dz = -bot.pos.z;
+    const d = Math.hypot(dx, dz) || 1;
+    manifest(bot, dx / d * bot.speed * 0.95, dz / d * bot.speed * 0.95, dt);
+  }
+});
+
 function manifest(bot, vx, vz, dt) {
   const target = Math.hypot(vx, vz);
   bot.vel.x += (vx - bot.vel.x) * Math.min(1, dt * 9);
@@ -8746,6 +8939,9 @@ const elResult = document.getElementById('result');
 function refreshWallet() {
   elCoins.textContent = SAVE.coins;
   elWins.textContent = SAVE.wins;
+  const cm = document.getElementById('cMatch'), cb = document.getElementById('cBest');
+  if (cm) cm.textContent = SAVE.matches || 0;
+  if (cb) cb.textContent = SAVE.bestStreak || 0;
 }
 let bannerTO = 0;
 function banner(big, sub, ms) {
@@ -8757,6 +8953,15 @@ function banner(big, sub, ms) {
   bannerTO = setTimeout(() => b.classList.remove('show'), ms || 1200);
 }
 function setTip(s) { elTip.innerHTML = s; }
+const elCount = document.getElementById('count');
+let countTO = 0;
+function showCount(text, go) {
+  elCount.innerHTML = '<b class="' + (go ? 'go' : '') + '">' + text + '</b>';
+  elCount.classList.add('show');
+  clearTimeout(countTO);
+  if (go) countTO = setTimeout(() => elCount.classList.remove('show'), 780);
+}
+function hideCount() { clearTimeout(countTO); elCount.classList.remove('show'); }
 let lastTimerVal = -1;
 function setTimer(s, warn) {
   if (s !== lastTimerVal) {
@@ -8784,13 +8989,49 @@ function flashScreen(css) {
 const elDead = document.getElementById('dead');
 function showDead() { SFX.dead(); elDead.classList.add('show'); }
 function hideDead() { elDead.classList.remove('show'); }
+
+/* ---- 观战：淘汰后继续看场上，直到本轮真正分出胜负 ---- */
+const elSpecBar = document.getElementById('specBar');
+const elSpecName = document.getElementById('specName');
+function specAlive() { return all.filter(e => e.alive && e !== player); }
+function pickSpecTarget(prev) {
+  const alive = specAlive();
+  if (!alive.length) return null;
+  const id = G.game && G.game.id;
+  const sorted = alive.slice().sort((a, b) => {
+    if (id === 'redlight') return a.pos.z - b.pos.z;
+    if (id === 'lava') return b.pos.y - a.pos.y;
+    if (id === 'coin' || id === 'koth') return b.score - a.score;
+    return b.pos.z - a.pos.z;
+  });
+  if (prev && sorted.includes(prev) && Math.random() < 0.35) return prev;
+  return sorted[0];
+}
+function showSpecBar() {
+  elSpecBar.classList.add('show');
+  updateSpecBar();
+}
+function hideSpecBar() { elSpecBar.classList.remove('show'); }
+function updateSpecBar() {
+  const t = G.spec && G.spec.alive ? G.spec : (G.spec = pickSpecTarget(null));
+  elSpecName.textContent = t ? t.name : '场上已无人';
+}
+function cycleSpec(dir) {
+  const alive = specAlive();
+  if (!alive.length) return;
+  let i = alive.indexOf(G.spec);
+  i = (i + dir + alive.length) % alive.length;
+  G.spec = alive[i];
+  updateSpecBar();
+  SFX.tick();
+}
 function drawList() {
   elList.innerHTML = all.map(e => {
     const me = e === player;
     return '<div class="row' + (me ? ' me' : '') + (e.alive ? '' : ' dead') + '">' +
       '<i class="sw" style="background:' + e.colors.shirt + '"></i>' +
       '<span class="nm">' + e.name + '</span>' +
-      '<span class="st">' + (e.alive ? (G.phase === 'play' ? (G.game && G.game.id === 'coin' ? e.score + ' 币' : '存活') : '准备') : '淘汰') + '</span></div>';
+      '<span class="st">' + (e.alive ? (G.phase === 'play' ? (G.game && (G.game.id === 'coin' || G.game.id === 'koth') ? Math.floor(e.score) + (G.game.id === 'coin' ? ' 币' : ' 分') : '存活') : '准备') : '淘汰') + '</span></div>';
   }).join('');
 }
 
@@ -8823,6 +9064,8 @@ function startHub(first, zone) {
   hubPlan();
   setLightState(null);
   hideDead();
+  hideSpecBar();
+  G.specOn = false; G.spec = null;
   for (const e of all) { e.alive = true; e.mesh.visible = true; e.vel.set(0, 0, 0); }
   camYaw = 0; camPitch = zone === 'lobby' ? 0.46 : 0.55; camDist = zone === 'lobby' ? 14.5 : 17.2;
   if (innerWidth < 620 || innerWidth < innerHeight) {
@@ -8849,6 +9092,8 @@ function startGame(g) {
   G.phase = 'intro';
   G.t = INTRO_TIME;
   G.deadT = 0;
+  G.cdShown = null;
+  hideCount();
   G.data = g.build();
   document.getElementById('result').classList.remove('show');
   document.getElementById('result').classList.remove('match');
@@ -8867,6 +9112,8 @@ function startGame(g) {
   setTimer(Math.ceil(g.time), false);
   setLightState(null);
   hideDead();
+  hideSpecBar();
+  G.specOn = false; G.spec = null;
   elFlash.style.opacity = '0';
   banner(g.name, g.cat + ' · ' + g.desc, 2400);
   setTip(g.tip);
@@ -8882,7 +9129,7 @@ function beginPlay() {
   G.phase = 'play';
   G.t = G.game.time;
   elPhase.textContent = G.game.name;
-  banner('开 始', 'GO!', 800);
+  showCount('GO!', true);
   SFX.go();
   if (G.data && G.data.st && G.data.st.light) setLightState(G.data.st.light);
   drawList();
@@ -8890,31 +9137,7 @@ function beginPlay() {
 }
 
 let lastWinner = null;
-function endGame(winner) {
-  if (G.phase === 'end') return;
-  G.phase = 'end';
-  const isMe = winner === player;
-  const matchOver = G.round >= ROUNDS_PER_MATCH;   // 第 5 关打完 = 一局结束
-  G.t = matchOver ? 9.5 : END_TIME;
-  lastWinner = winner;
-  hideDead();
-  setLightState(null);
-  if (isMe) { SAVE.wins++; SAVE.coins += 30; G.mw++; G.mc += 30; SFX.win(); }
-  else { SAVE.coins += 8; G.mc += 8; SFX.lose(); }
-  if (winner) winner.mw = (winner.mw || 0) + 1;     // 本局各人的关数
-  save();
-  refreshWallet();
-  // 排名：赢家 → 存活 → 其余
-  // 排名：一局结束看本局胜场，否则看本关
-  const rows = matchOver
-    ? all.slice().sort((a, b) => (b.mw || 0) - (a.mw || 0))
-    : all.slice().sort((a, b) => {
-        if (a === winner) return -1;
-        if (b === winner) return 1;
-        if (G.game.id === 'coin') return b.score - a.score;
-        if (a.alive !== b.alive) return a.alive ? -1 : 1;
-        return b.pos.z - a.pos.z;
-      });
+function fillResult(rows, matchOver, winner, isMe) {
   document.getElementById('rtitle').textContent = matchOver
     ? '本 局 结 束'
     : (isMe ? '你 赢 了！' : (winner ? winner.name + ' 赢 了' : '本轮结束'));
@@ -8927,22 +9150,147 @@ function endGame(winner) {
     '<span class="nm">' + e.name + (e === player && e.name !== '你' ? '（你）' : '') + '</span>' +
     '<span class="sc">' + (matchOver
       ? (e.mw || 0) + ' 胜'
-      : (e === winner ? '胜' : (G.game.id === 'coin' ? e.score + ' 币' : (e.alive ? '存活' : '淘汰')))) + '</span></div>'
+      : (e === winner ? '胜' : (G.game.id === 'coin' || G.game.id === 'koth' ? e.score + ' 分' : (e.alive ? '存活' : '淘汰')))) + '</span></div>'
   ).join('');
   document.getElementById('rcoin').innerHTML = matchOver
     ? '<i class="ic coin lg"></i><em>+' + G.mc + '</em> 金币 · 本局 ' + G.mw + ' 胜'
     : '<i class="ic coin lg"></i><em>+' + (isMe ? 30 : 8) + '</em> 金币';
   elResult.classList.toggle('match', matchOver);
-  elResult.classList.add('show');
-  banner(matchOver ? '一 局 结 束' : (isMe ? '第 一 名' : '结 束'), '', matchOver ? 2200 : 1200);
-  if (matchOver) setTip('本局 ' + ROUNDS_PER_MATCH + ' 关打完 · 回大厅开新一局');
+}
+
+function endGame(winner) {
+  if (G.phase === 'end' || G.phase === 'podium') return;
+  const isMe = winner === player;
+  const matchOver = G.round >= ROUNDS_PER_MATCH;   // 第 5 关打完 = 一局结束
+  lastWinner = winner;
+  hideDead();
+  hideSpecBar();
+  G.specOn = false;
+  setLightState(null);
+  if (isMe) { SAVE.wins++; SAVE.coins += 30; G.mw++; G.mc += 30; SFX.win(); }
+  else { SAVE.coins += 8; G.mc += 8; SFX.lose(); }
+  if (winner) winner.mw = (winner.mw || 0) + 1;     // 本局各人的关数
+  // 排名：一局结束看本局胜场，否则看本关
+  const rows = matchOver
+    ? all.slice().sort((a, b) => (b.mw || 0) - (a.mw || 0))
+    : all.slice().sort((a, b) => {
+        if (a === winner) return -1;
+        if (b === winner) return 1;
+        if (G.game.id === 'coin' || G.game.id === 'koth') return b.score - a.score;
+        if (a.alive !== b.alive) return a.alive ? -1 : 1;
+        return b.pos.z - a.pos.z;
+      });
+  save();
+  refreshWallet();
+  if (!matchOver) {
+    G.phase = 'end';
+    G.t = END_TIME;
+    fillResult(rows, false, winner, isMe);
+    elResult.classList.add('show');
+    banner(isMe ? '第 一 名' : '结 束', '', 1200);
+  } else {
+    // 生涯与连胜
+    SAVE.matches = (SAVE.matches || 0) + 1;
+    if (rows[0] === player) SAVE.streak = (SAVE.streak || 0) + 1;
+    else SAVE.streak = 0;
+    SAVE.bestStreak = Math.max(SAVE.bestStreak || 0, SAVE.streak || 0);
+    save(); refreshWallet();
+    G.resRows = rows; G.resWinner = winner;
+    G.phase = 'podium';
+    G.t = PODIUM_TIME;
+    buildPodium(rows);
+    elResult.classList.remove('show');
+    elResult.classList.remove('match');
+    elPhase.textContent = '颁 奖';
+    banner('本 局 结 束', '颁 奖 典 礼', 2400);
+    setTip('第 ' + ROUNDS_PER_MATCH + ' 关打完 · 前三名上台领奖');
+  }
   netPubSync();
 }
 
+/* ============================================================
+   颁奖典礼：前三名站上金银铜三级台，彩带从天上飘下来
+   ============================================================ */
+function buildPodium(rows) {
+  clearWorld();
+  document.body.classList.add('pod');
+  addBackdrop('sea');
+  FLOOR_TEX = 'brick'; FLOOR_CELL = 3;
+  addFloor(36, 36, 0, '#e8dcc2', 0, 0, { tint: '#efe1c4' });
+  FLOOR_TEX = null;
+  edgeBase(36, 36, 0, 'rock', 4.8);
+  deckTrim(36, 36, 0, 'wood');
+  floorDecal(28, '#a8803f', 4);
+
+  const steps = [
+    { x: 0, h: 2.5, tint: '#ffd447', tag: '第 1 名' },
+    { x: -6.2, h: 1.6, tint: '#c9d3e2', tag: '第 2 名' },
+    { x: 6.2, h: 1.0, tint: '#c98b5a', tag: '第 3 名' }
+  ];
+  const top = rows.slice(0, 3);
+  top.forEach((e, i) => {
+    const s = steps[i];
+    meshTex(5.6, s.h, 5.6, 'brick', s.x, s.h / 2, 0, { tint: s.tint });
+    meshTex(5.9, 0.24, 5.9, 'wood', s.x, s.h + 0.05, 0, { tint: s.tint });
+    const plate = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.9, 1.95),
+      new THREE.MeshBasicMaterial({ map: textTex(s.tag, e.name, '#122846', '#ffe14d') })
+    );
+    plate.position.set(s.x, s.h + 3.6, 0);
+    world.add(plate);
+    e.alive = true; e.mesh.visible = true;
+    e.setPos(s.x, s.h, 0);
+    e.yaw = e === player ? Math.PI : 0;
+    e.vel.set(0, 0, 0);
+  });
+  for (const e of all) {
+    if (top.indexOf(e) < 0) { e.alive = false; e.mesh.visible = false; }
+  }
+  // 两侧火盆，给领奖台一点光
+  for (const x of [-11.4, 11.4]) {
+    kpiece('towerBase', x, 0, -3.4, 2.2);
+    kpiece('towerMid', x, 2.3, -3.4, 2.2);
+    meshTex(1.18, 1.18, 1.18, 'rock', x, 5.0, -3.4, { tint: '#ffb037' });
+  }
+
+  // 彩带
+  const conf = [];
+  const COLORS = ['#ffd447', '#ff6b6b', '#5ad1ff', '#7cf07c', '#c78bff', '#ff9f43'];
+  for (let i = 0; i < 90; i++) {
+    const m = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.26, 0.14),
+      new THREE.MeshBasicMaterial({ color: COLORS[i % COLORS.length], side: THREE.DoubleSide })
+    );
+    m.position.set((Math.random() - 0.5) * 24, 3 + Math.random() * 12, (Math.random() - 0.5) * 14);
+    m.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+    world.add(m);
+    conf.push({ m, v: 1.9 + Math.random() * 2.4, wsp: 1 + Math.random() * 3, ph: Math.random() * 6 });
+  }
+  G.conf = conf;
+}
+function updatePodium(dt) {
+  camYaw += dt * 0.32;
+  camPitch = 0.30;
+  camDist = 19;
+  const conf = G.conf || [];
+  for (const c of conf) {
+    c.m.position.y -= c.v * dt;
+    c.wsp += dt;
+    c.m.rotation.x += dt * c.wsp;
+    c.m.rotation.z += dt * 0.8;
+    c.m.position.x += Math.sin(c.wsp * 1.4 + c.ph) * dt * 0.9;
+    if (c.m.position.y < 0.15) {
+      c.m.position.y = 11 + Math.random() * 5;
+      c.m.position.x = (Math.random() - 0.5) * 24;
+      c.m.position.z = (Math.random() - 0.5) * 14;
+    }
+  }
+}
+
 /* 一局打完：重置关卡计数，回大厅重新开局 */
-function endMatch() {
-  elResult.classList.remove('show');
+function endMatch() {  elResult.classList.remove('show');
   elResult.classList.remove('match');
+  document.body.classList.remove('pod');
   G.round = 0; G.mw = 0; G.mc = 0;
   G.next = null; G.lastId = null;
   for (const e of all) e.mw = 0;
@@ -9297,7 +9645,8 @@ function updateBots(dt) {
     b.pos.x += b.vel.x * dt;
     b.pos.z += b.vel.z * dt;
     b.step(dt);
-    // 简单避让，别叠在一起
+    // 简单避让，别叠在一起（擂台推人靠自己的碰撞冲量，别在这里互相顶）
+    if (G.game && G.game.id === 'sumo') continue;
     for (const o of all) {
       if (o === b || !o.alive) continue;
       const dx = b.pos.x - o.pos.x, dz = b.pos.z - o.pos.z;
@@ -9315,7 +9664,15 @@ const _camFocus = new THREE.Vector3();
 const _camDir = new THREE.Vector3();
 const _camRay = new THREE.Raycaster();
 function updateCamera(dt) {
-  const focus = player.alive ? player : (all.find(e => e.alive) || player);
+  if (G.phase === 'podium') {
+    // 颁奖：镜头绕着领奖台慢慢转
+    const cy = Math.cos(camPitch), sy = Math.sin(camPitch);
+    camera.position.set(Math.sin(camYaw) * camDist * cy, PODIUM_LOOK.y + sy * camDist, Math.cos(camYaw) * camDist * cy);
+    camera.lookAt(PODIUM_LOOK);
+    return;
+  }
+  const spec = (!player.alive && G.phase === 'play' && G.spec && G.spec.alive) ? G.spec : null;
+  const focus = spec || (player.alive ? player : (all.find(e => e.alive) || player));
   const fp = focus.pos;
   const onLava = G.game && G.game.id === 'lava';
   // 别让镜头掉到岩浆/海里：镜头高度留个下限
@@ -9377,6 +9734,8 @@ function tick(now) {
       updateBots(dt);
     } else if (G.phase === 'intro') {
       G.t -= dt;
+      const cd = Math.max(1, Math.ceil(G.t));
+      if (cd !== G.cdShown) { G.cdShown = cd; showCount(String(cd), false); SFX.tick(); }
       updatePlayer(dt);
       updateBots(dt);
       if (G.t <= 0) beginPlay();
@@ -9389,11 +9748,28 @@ function tick(now) {
       if (player.alive && player.pos.y < -6) { player.alive = false; player.mesh.visible = false; }
       if (win) { endGame(win === 'none' ? null : win); }
       else if (!player.alive) {
-        // 被淘汰后短暂停留，然后结算
+        // 淘汰后不提前结算：留在场上观战，等本轮真正分胜负
+        if (!G.specOn) {
+          G.specOn = true;
+          G.deadT = 0;
+          G.spec = pickSpecTarget(null);
+          showDead();
+        }
         G.deadT = (G.deadT || 0) + dt;
-        if (G.deadT > 1.8) {
+        if (G.deadT > 1.5) {
+          if (elDead.classList.contains('show')) hideDead();
+          if (!elSpecBar.classList.contains('show')) showSpecBar();
+          else updateSpecBar();
+        }
+        if (G.t <= 0) {
           const live = all.filter(e => e.alive);
-          endGame(live.length ? live[0] : null);
+          let w = live[0] || null;
+          if (live.length) {
+            if (G.game.id === 'redlight') w = live.slice().sort((a, b) => a.pos.z - b.pos.z)[0];
+            else if (G.game.id === 'lava') w = live.slice().sort((a, b) => b.pos.y - a.pos.y)[0];
+            else if (G.game.id === 'coin' || G.game.id === 'koth') w = live.slice().sort((a, b) => b.score - a.score)[0];
+          }
+          endGame(w);
         }
       }
       else if (G.t <= 0) {
@@ -9403,11 +9779,22 @@ function tick(now) {
         if (live.length) {
           if (G.game.id === 'redlight') w = live.slice().sort((a, b) => a.pos.z - b.pos.z)[0];
           else if (G.game.id === 'lava') w = live.slice().sort((a, b) => b.pos.y - a.pos.y)[0];
-          else if (G.game.id === 'coin') w = live.slice().sort((a, b) => b.score - a.score)[0];
+          else if (G.game.id === 'coin' || G.game.id === 'koth') w = live.slice().sort((a, b) => b.score - a.score)[0];
         }
         endGame(w);
       }
       drawListLite();
+    } else if (G.phase === 'podium') {
+      G.t -= dt;
+      updatePodium(dt);
+      if (G.t <= 0) {
+        G.phase = 'end';
+        G.t = 9.5;
+        fillResult(G.resRows || all.slice(), true, G.resWinner, G.resWinner === player);
+        elResult.classList.add('match');
+        elResult.classList.add('show');
+        banner('颁 奖 结 束', '回大厅开新一局', 1800);
+      }
     } else if (G.phase === 'end') {
       G.t -= dt;
       updateBots(dt * 0.6);
