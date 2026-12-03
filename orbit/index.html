@@ -1213,7 +1213,7 @@ body.is-start #mobile,body.is-start #disasterWarning{display:none!important}
 /* ---- 底部：角色卡 + 大按钮 ---- */
 .sx-bottom{position:absolute;left:0;right:0;bottom:0;padding:0 3vw 3.4vh;display:flex;align-items:flex-end;gap:2vw;z-index:4}
 .sx-cards{flex:1;display:flex;gap:10px;min-width:0;overflow-x:auto;overflow-y:hidden;padding:4px 2px 8px;scrollbar-width:none;
-  cursor:grab;touch-action:pan-x;scroll-behavior:smooth}
+  cursor:grab;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scroll-behavior:smooth}
 .sx-cards::-webkit-scrollbar{display:none}
 .sx-pick{position:relative;flex:0 0 auto;width:clamp(92px,7.6vw,124px);height:clamp(58px,4.9vw,80px);border-radius:14px;
   background:linear-gradient(180deg,#3a4f9e,#1e2a60);border:3px solid #5c7ee0;overflow:hidden;cursor:pointer;
@@ -1280,7 +1280,7 @@ body.is-start #mobile,body.is-start #disasterWarning{display:none!important}
   .sx-sk-t p{font-size:9px;line-height:1.35}
   .sx-stage{width:80vw;height:33vh;bottom:30vh}
   .sx-bottom{flex-direction:column;align-items:stretch;padding:0 5vw 2vh;gap:8px}
-  .sx-cards{justify-content:center}
+  .sx-cards{justify-content:safe center}
   .sx-pick{width:clamp(76px,22vw,96px);height:clamp(50px,14.5vw,64px)}
   .sx-cards{gap:8px;padding-bottom:6px}
   .sx-cta{width:100%}
@@ -8006,8 +8006,21 @@ document.getElementById('elevatorBtn').addEventListener('click', e => {
 /* ============================================================
    输入
    ============================================================ */
-// 防止H5下拉滚动
-document.addEventListener('touchmove', e => { if(e.cancelable) e.preventDefault(); }, { passive: false });
+// 防止H5下拉滚动：只在「非可滚动容器」上拦截，否则角色条/设置面板等拦不住手指
+function inScroller(el){
+  while (el && el !== document.body && el !== document.documentElement){
+    const st = getComputedStyle(el);
+    if (/(auto|scroll)/.test(st.overflowX + st.overflowY) &&
+        (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) return true;
+    el = el.parentElement;
+  }
+  return false;
+}
+document.addEventListener('touchmove', e => {
+  if (!e.cancelable) return;
+  if (inScroller(e.target)) return;
+  e.preventDefault();
+}, { passive: false });
 const keys = {};
 const touchMove = {x:0,z:0,run:false,jump:false};
 
