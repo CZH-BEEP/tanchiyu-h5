@@ -155,7 +155,7 @@ body.touch #slotUI .su-reels{gap:8px}
   font-weight:900;letter-spacing:.06em;pointer-events:none;opacity:0;transition:opacity .18s,transform .18s;z-index:7;
   text-shadow:0 5px 0 #0d2a54,0 10px 26px rgba(0,0,0,.5)}
 #banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#banner .big{font-size:clamp(34px,6vw,72px);line-height:1.05}
+#banner .big{font-size:clamp(24px,7vw,72px);line-height:1.05;white-space:nowrap}
 #banner .sub{font-size:clamp(12px,1.6vw,18px);color:#dbe9ff;margin-top:8px;font-weight:800;letter-spacing:.1em}
 
 /* ---------- 底部提示 ---------- */
@@ -379,7 +379,7 @@ body.pre #jstick,body.pre #jump{display:none}
   .row .mk i{font-size:8px}
   #tip{bottom:184px;font-size:10px;max-width:86vw;padding:5px 10px;border-width:1px;
     white-space:normal;line-height:1.4;text-align:center;text-overflow:clip}
-  #banner .big{font-size:clamp(28px,9vw,40px)}
+  #banner .big{font-size:clamp(20px,7.4vw,40px)}
   #banner .sub{font-size:11px}
   /* 触屏控件：设置塞进摇杆与跳跃中间 */
   #jstick{left:16px;bottom:20px;width:110px;height:110px;border-width:2px}
@@ -431,7 +431,7 @@ body.pre #jstick,body.pre #jump{display:none}
   #jump{right:14px;bottom:14px;width:74px;height:74px;font-size:13px}
   body.touch #gear{left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);height:30px;font-size:10px}
   #banner{top:30%}
-  #banner .big{font-size:30px}
+  #banner .big{font-size:clamp(20px,7.4vw,30px)}
   #pause .pb{padding:14px 16px;width:min(74vw,340px)}
   #pause h3{font-size:18px;margin-bottom:10px}
   #rbox{width:min(600px,86vw);padding:14px;border-radius:16px}
@@ -12693,6 +12693,20 @@ function buildPrep() {
   }
   meshTex(26, 0.26, 0.6, 'stone', 0, 0.13, 12.55, { tint: '#8b7f6b', cast: false });
   edgeBase(26, 26, 0, 'rock', 2.2);
+  for (const sx of [-1, 1]) {
+    // 侧墙：石砌上层 + 木护墙 + 腰线 + 檐口，和后墙同一套做法
+    meshTex(1.2, 9.6, 26, 'stone', sx * 13.2, 4.8, 0, { tint: '#cdb08c' });
+    meshTex(1.4, 1.5, 26.4, 'wood', sx * 13.2, 0.75, 0, { tint: '#5a3c24' });
+    meshTex(1.55, 0.18, 26.5, 'wood', sx * 13.2, 1.56, 0, { tint: '#a9793f' });
+    meshTex(1.72, 0.52, 26.7, 'wood', sx * 13.2, 9.62, 0, { tint: '#3c2a19' });
+    // 前厅两侧也封上，只有正面开口
+    meshTex(1.2, 9.6, 9.8, 'stone', sx * 13.2, 4.8, 17.2, { tint: '#cdb08c' });
+    meshTex(1.4, 1.5, 9.9, 'wood', sx * 13.2, 0.75, 17.2, { tint: '#5a3c24' });
+    meshTex(1.55, 0.18, 10.0, 'wood', sx * 13.2, 1.56, 17.2, { tint: '#a9793f' });
+    for (const zz of [-10.4, -3.6, 3.2, 10.0, 16.0, 20.0]) {
+      meshTex(0.5, 9.3, 0.5, 'wood', sx * 12.62, 4.65, zz, { tint: '#462e1c' });
+    }
+  }
   for (const e of [[26, 1.0, 0, -12.5], [26, 1.0, 0, 12.5], [1.0, 24, -12.5, 0], [1.0, 24, 12.5, 0]]) {
     meshTex(e[0], 0.26, e[1], 'stone', e[2], 0.13, e[3], { tint: '#8b7f6b', cast: false });
     meshTex(e[0] + 0.1, 0.07, e[1] + 0.1, 'stone', e[2], 0.29, e[3], { tint: '#8f8570', cast: false });
@@ -13670,6 +13684,10 @@ MINIGAMES.push({
     edgeBase(22, 22, 3, 'rock', 5.6);
     deckTrim(22, 22, 3, 'wood');
     floorDecal(17, '#a8803f', 3);
+    // 台边危险线：圈外就是虚空
+    ringFx(10.55, 0xff4a2e, 3.035, 0.55);
+    ringFx(10.95, 0xffa04a, 3.03, 0.3);
+    ringFx(9.95, 0xffd88a, 3.032, 0.18);
     for (const [sx, sz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
       kpiece('towerBase', sx * 10, 3, sz * 10, 1.7);
       meshTex(1.1, 2.6, 1.1, 'rock', sx * 10, 4.3, sz * 10, { tint: '#8e99a8' });
@@ -13684,7 +13702,7 @@ MINIGAMES.push({
         const a = i / all.length * Math.PI * 2;
         return [Math.cos(a) * 7.6, 3.2, Math.sin(a) * 7.6];
       }),
-      st: { hit: {}, clock: 0 },
+      st: { hit: {}, clock: 0, camNoClip: true },
       update(dt) {
         const st = this.st;
         st.clock += dt;
@@ -14151,13 +14169,30 @@ function bannerDead(e, big, sub) {
   if (e === player) { banner(big || '出 局 了', sub || '', 950); showDead(); }
   else banner(e.name + ' 出局', '', 600);
 }
-function finishStrip(w, z, y) {
+function finishStrip(w, z, y, plain) {
   const n = Math.max(4, Math.round(w / 1.7));
+  const yy = y || 0;
   for (let i = 0; i < n; i++) {
-    mesh(w / n, 0.08, 1.8, i % 2 ? '#f4f7fb' : '#1b2230', -w / 2 + (i + 0.5) * w / n, (y || 0) + 0.06, z, { cast: false });
+    mesh(w / n, 0.08, 1.8, i % 2 ? '#f4f7fb' : '#1b2230', -w / 2 + (i + 0.5) * w / n, yy + 0.06, z, { cast: false });
   }
+  if (plain) return;
+  for (const s2 of [-1, 1]) {
+    meshTex(1.0, 4.4, 1.0, 'stone', s2 * (w / 2 + 1.0), yy + 2.2, z, { tint: '#e6e0cf' });
+    meshTex(1.24, 0.22, 1.24, 'stone', s2 * (w / 2 + 1.0), yy + 4.5, z, { tint: '#b9b09a' });
+    const ball = new THREE.Mesh(new THREE.SphereGeometry(0.26, 12, 10), new THREE.MeshLambertMaterial({ color: 0xffd21e }));
+    ball.position.set(s2 * (w / 2 + 1.0), yy + 4.84, z);
+    ball.castShadow = true;
+    world.add(ball);
+  }
+  meshTex(w + 2.2, 0.34, 0.36, 'wood', 0, yy + 4.42, z, { tint: '#7b4a22' });
+  meshTex(w + 2.4, 0.12, 0.5, 'wood', 0, yy + 4.62, z, { tint: '#3c2a19', cast: false });
+  const bw = Math.min(w - 1.6, 13);
+  const bm = new THREE.MeshBasicMaterial({ map: textTex('终 点 线', 'F I N I S H', '#f7fbff', '#c0392b'), transparent: true, side: THREE.DoubleSide });
+  const cloth = new THREE.Mesh(new THREE.PlaneGeometry(bw, 1.5), bm);
+  cloth.position.set(0, yy + 3.4, z);
+  world.add(cloth);
 }
-/* 一个带碰撞的站台：top 为台面高度，块体向下延伸，悬空时像一块石台 */
+/* 一个带碰撞的站台/* 一个带碰撞的站台：top 为台面高度，块体向下延伸，悬空时像一块石台 */
 function plat(w, d, top, x, z, tint, key) {
   const h = Math.max(1.3, top + 0.9);
   meshTex(w, h, d, key || 'brick', x, top - h / 2, z, { tint: tint || '#cfd8e6' });
@@ -14946,7 +14981,7 @@ MINIGAMES.push({
   build() {
     basePad({ zone: 'grass', zs: 0.9, w: 26, d: 152, tex: 'grass', tint: '#c3d3a2', edge: 'rock', drop: 5.4 });
     // 起终点 + 终点门
-    finishStrip(24, 66, 0);
+    finishStrip(24, 66, 0, true);
     finishStrip(24, -66, 0);
     gate(-66, 23, 0);
     // 两侧看台与松树，把跑道夹成一条直道
@@ -14958,16 +14993,27 @@ MINIGAMES.push({
       block('flag', -14.4, 0, z + 6, 2.2);
       block('flag', 14.4, 0, z + 6, 2.2);
     }
-    // 栏架：黄横杆 + 红立柱，底下压一条白线
+    // 栏架：铝柱 + 双横杆 + 反光块 + 顶部三角小旗，别再用一根黄杆糊过去
     const hurdles = [42, 21, 0, -21, -42];
     for (const hz of hurdles) {
-      mesh(23.4, 0.3, 0.42, '#ffd21e', 0, 1.18, hz);
-      mesh(23.4, 0.16, 0.5, '#e8412f', 0, 0.9, hz, { cast: false });
-      for (const s of [-1, 1]) {
-        mesh(0.34, 1.34, 0.34, '#e8412f', s * 11.4, 0.67, hz);
-        mesh(0.4, 0.26, 1.2, '#1b2230', s * 11.4, 0.13, hz, { cast: false });
+      for (const s3 of [-1, 1]) {
+        mesh(0.54, 0.16, 1.5, '#2a303a', s3 * 11.4, 0.08, hz, { cast: false });
+        mesh(0.36, 1.44, 0.36, '#dfe5ee', s3 * 11.4, 0.72, hz);
+        mesh(0.48, 0.13, 0.48, '#ffd21e', s3 * 11.4, 1.47, hz, { cast: false });
       }
-      mesh(23.4, 0.07, 0.6, '#ffffff', 0, 0.05, hz, { cast: false });
+      mesh(22.9, 0.30, 0.34, '#e8412f', 0, 1.0, hz);
+      mesh(22.9, 0.16, 0.26, '#f4f7fb', 0, 1.25, hz, { cast: false });
+      for (let i = 0; i < 11; i++) {
+        mesh(1.0, 0.32, 0.4, i % 2 ? '#f4f7fb' : '#e8412f', -11 + i * 2.2, 1.0, hz, { cast: false });
+      }
+      for (let i = 0; i < 7; i++) {
+        const fl = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 3), new THREE.MeshBasicMaterial({ color: i % 2 ? 0xffd21e : 0xffffff }));
+        fl.position.set(-9.6 + i * 3.2, 1.66, hz);
+        fl.rotation.z = Math.PI;
+        world.add(fl);
+      }
+      mesh(23.2, 0.07, 0.62, '#ffffff', 0, 0.05, hz, { cast: false });
+      mesh(23.2, 0.03, 0.94, '#20252c', 0, 0.02, hz, { cast: false });
     }
     return {
       spawns: all.map((e, i) => [(i % 4 - 1.5) * 4.4, 0.2, 61 + Math.floor(i / 4) * 3.4]),
@@ -15028,7 +15074,15 @@ MINIGAMES.push({
       { x: -7, z: -36, y: 3.2, w: 12, d: 11 },
       { x: 0, z: -50, y: 3.6, w: 17, d: 14 }
     ];
-    for (const p of plats) plat(p.w, p.d, p.y, p.x, p.z, '#d6e4f4', 'snow');
+    for (const p of plats) {
+      plat(p.w, p.d, p.y, p.x, p.z, '#f4f8ff', 'snow');
+      // 深色侧板 + 顶面描边：不然浅蓝台面和雪天背景糊成一片，看不出哪里能踩
+      mesh(p.w + 0.24, 0.9, p.d + 0.24, '#6b7f9c', p.x, p.y - 0.52, p.z, { cast: false });
+      for (const e4 of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
+        mesh(e4[0] ? 0.26 : p.w + 0.24, 0.1, e4[0] ? p.d + 0.24 : 0.26, '#3f5670',
+          p.x + e4[0] * (p.w / 2 + 0.06), p.y + 0.03, p.z + e4[1] * (p.d / 2 + 0.06), { cast: false });
+      }
+    }
     // 每块台边插一盏灯、四角挂旗，远看能读出下一块在哪
     for (let i = 0; i < plats.length; i++) {
       const p = plats[i];
@@ -15083,7 +15137,7 @@ MINIGAMES.push({
   prog: e => -e.pos.z,
   build() {
     basePad({ zone: 'snow', zs: 1.5, w: 24, d: 140, tex: 'snow', tint: '#d3e7fb', edge: 'rock', drop: 5 });
-    finishStrip(22, 62, 0);
+    finishStrip(22, 62, 0, true);
     finishStrip(22, -62, 0);
     gate(-62, 21, 0);
     // 冰道：中间一条亮冰带，两侧雪堆与松树
@@ -15162,12 +15216,12 @@ MINIGAMES.push({
   desc: '身后的岩浆墙一直在追，绕过石柱跑到终点门才安全',
   tip: '别停，撞上石柱会被弹回来',
   time: 50,
-  cam: { dist: 16, pitch: 0.44 },
+  cam: { dist: 17, pitch: 0.55 },
   lockYaw: true,
   prog: e => -e.pos.z,
   build() {
     basePad({ backdrop: 'lava', zone: 'fire', zs: 1.1, w: 28, d: 150, tex: 'rock', tint: '#8a6a54', edge: 'rock', drop: 4.4 });
-    finishStrip(26, 64, 0);
+    finishStrip(26, 64, 0, true);
     gate(-64, 24, 0, '#c9a98a');
     // 两侧火山岩壁与火盆
     for (const s of [-1, 1]) {
@@ -15198,9 +15252,9 @@ MINIGAMES.push({
     wallTex.needsUpdate = true;
     wallTex.wrapS = wallTex.wrapT = THREE.RepeatWrapping;
     wallTex.repeat.set(14, 3);
-    const wall = new THREE.Mesh(new THREE.BoxGeometry(34, 11, 2.4),
+    const wall = new THREE.Mesh(new THREE.BoxGeometry(34, 4.2, 2.4),
       new THREE.MeshBasicMaterial({ map: wallTex, color: 0xffffff }));
-    wall.position.set(0, 5.5, 74);
+    wall.position.set(0, 2.1, 100);
     world.add(wall);
     // 起点两侧的熔岩闸门，给「追」一个具象来源
     for (const s of [-1, 1]) {
@@ -15209,14 +15263,14 @@ MINIGAMES.push({
     }
     return {
       spawns: all.map((e, i) => [(i % 4 - 1.5) * 4.4, 0.2, 64 + Math.floor(i / 4) * 2.8]),
-      st: { wall, pillars, z: 74, speed: 4.4, t: 0 },
+      st: { wall, pillars, z: 100, speed: 4.4, t: 0, camNoClip: true },
       update(dt) {
         const st = this.st;
         st.t += dt;
         st.speed = 4.2 + st.t * 0.035;
         st.z -= st.speed * dt;
         st.wall.position.z = st.z;
-        st.wall.position.y = 5.5 + Math.sin(st.t * 3) * 0.18;
+        st.wall.position.y = 2.1 + Math.sin(st.t * 3) * 0.12;
         for (const e of all) {
           if (!e.alive) continue;
           // 石柱：绕开，不要穿过去
@@ -15256,111 +15310,164 @@ MINIGAMES.push({
 /* ---------- ⑬ 迷宫竞速 ---------- */
 MINIGAMES.push({
   id: 'maze', name: '迷宫竞速', cat: '竞速',
-  desc: '悬空回廊一路拐弯，走到中心祭坛的人赢；走岔会绕远路',
-  tip: '贴着绿篱走，看到 90° 拐角就转',
-  goal: '穿过迷宫走到中心祭坛就算赢',
-  time: 82,
+  desc: '十一乘十一的树篱迷宫，岔路一堆，先摸到中心祭坛的人赢',
+  tip: '死路口落叶更多，别往里钻',
+  goal: '走到中心祭坛就赢',
+  time: 92,
   cam: { dist: 24, pitch: 0.62 },
   lockYaw: true,
   prog: e => -e.pos.z,
   build() {
     basePad({ zone: 'maple', zs: 0.95, noFloor: true, edge: false, trim: false });
-    // 回廊节点（x,z），相邻两点用直廊连起来，拐角自然重叠
-    const nodes = [
-      [0, 72], [0, 48], [16, 48], [16, 24], [-8, 24], [-8, 0],
-      [8, 0], [8, -24], [-8, -24], [-8, -48], [0, -48], [0, -72]
-    ];
-    const W = 8;
+    const CELL = 9, GN = 11, HH = (GN - 1) / 2;
+    const gx = i => (i - HH) * CELL, gz = j => (j - HH) * CELL;
+    let seed = (Date.now() % 9973) * 7 + 13;
+    const rnd = () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
+    const kk = (i, j) => i + '_' + j;
+    const link = new Set();
+    const join = (i, j, a, b) => { link.add(kk(i, j) + '|' + kk(a, b)); link.add(kk(a, b) + '|' + kk(i, j)); };
+    const open = (i, j, a, b) => link.has(kk(i, j) + '|' + kk(a, b));
+    // 深度优先挖一条完美迷宫：任意两格之间只有一条路
+    const vis = new Set(), stk = [[5, GN - 1]];
+    vis.add(kk(5, GN - 1));
+    while (stk.length) {
+      const cur = stk[stk.length - 1], i = cur[0], j = cur[1];
+      const nb = [];
+      if (i + 1 < GN && !vis.has(kk(i + 1, j))) nb.push([i + 1, j]);
+      if (i - 1 >= 0 && !vis.has(kk(i - 1, j))) nb.push([i - 1, j]);
+      if (j + 1 < GN && !vis.has(kk(i, j + 1))) nb.push([i, j + 1]);
+      if (j - 1 >= 0 && !vis.has(kk(i, j - 1))) nb.push([i, j - 1]);
+      if (!nb.length) { stk.pop(); continue; }
+      const pick = nb[(rnd() * nb.length) | 0];
+      vis.add(kk(pick[0], pick[1])); join(i, j, pick[0], pick[1]); stk.push(pick);
+    }
+    // 再拆掉一成墙做环路：纯迷宫太容易一路撞死胡同，跑起来很闷
+    for (let i = 0; i < GN; i++) for (let j = 0; j < GN; j++) {
+      if (i + 1 < GN && !open(i, j, i + 1, j) && rnd() < 0.1) join(i, j, i + 1, j);
+      if (j + 1 < GN && !open(i, j, i, j + 1) && rnd() < 0.1) join(i, j, i, j + 1);
+    }
+    // 中心 3×3 广场打通，祭坛一眼能看见
+    for (let a = 4; a <= 6; a++) for (let b = 4; b <= 6; b++) {
+      if (a + 1 <= 6) join(a, b, a + 1, b);
+      if (b + 1 <= 6) join(a, b, a, b + 1);
+    }
     const cells = [];
-    for (let i = 0; i < nodes.length - 1; i++) {
-      const a = nodes[i], b = nodes[i + 1];
-      const len = Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]);
-      const n = Math.max(1, Math.round(len / W));
-      for (let k = 0; k < n; k++) {
-        const x = a[0] + (b[0] - a[0]) * k / n;
-        const z = a[1] + (b[1] - a[1]) * k / n;
-        cells.push({ x, z, w: Math.abs(b[0] - a[0]) > 0 ? W : W, d: Math.abs(b[1] - a[1]) > 0 ? W : W });
-      }
+    for (let i = 0; i < GN; i++) for (let j = 0; j < GN; j++) {
+      cells.push({ x: gx(i), z: gz(j), w: CELL, d: CELL, gi: i, gj: j });
+      // 中心广场单独铺一块大台，少堆 9 块石板
+      if (Math.abs(i - 5) <= 1 && Math.abs(j - 5) <= 1) continue;
+      plat(CELL, CELL, 0, gx(i), gz(j), '#7d745e', 'stone');
+      paveCell(gx(i), gz(j), CELL - 0.06, CELL - 0.06, 0.008, '#b6ab8d', 0.95);
     }
-    // 两条死路：从主廊侧面岔出去的短支路，尽头放宝箱，骗人拐进去
-    const spurs = [[16, 24, 1, 2], [-8, 0, -1, 2]];
-    for (const [sx, sz, dx, cnt] of spurs) {
-      for (let k = 1; k <= cnt; k++) cells.push({ x: sx + dx * W * k, z: sz, w: W, d: W });
+    plat(CELL * 3, CELL * 3, 0, 0, 0, '#7d745e', 'stone');
+    for (let i = 4; i <= 6; i++) for (let j = 4; j <= 6; j++) paveCell(gx(i), gz(j), CELL - 0.06, CELL - 0.06, 0.008, '#c2b795', 0.95);
+    // 苔痕 / 落叶：只铺在通道里，密度降到不糊眼
+    for (let n = 0; n < cells.length; n++) {
+      const c = cells[n];
+      if (n % 3 === 0) mossPatch(c.x + (n % 2 ? 1.1 : -1.1), 0, c.z + (n % 5 ? -0.9 : 0.8), 1.7, 1.2);
+      if (n % 2 === 0) leafLitter(c.x + ((n * 37) % 7 - 3) * 0.5, 0, c.z + ((n * 53) % 7 - 3) * 0.5, 4, 1.3, n % 4 ? '#b6402a' : '#d9772f');
     }
-    // 去重，避免同位置叠两层
-    const seen = new Set(), uniq = [];
+    // 树篱：只有「没打通」的那一面才长墙，外墙只在入口开口
     for (const c of cells) {
-      const k = Math.round(c.x / 2) + '_' + Math.round(c.z / 2);
-      if (seen.has(k)) continue;
-      seen.add(k); uniq.push(c);
-    }
-    for (const c of uniq) { plat(W, W, 0, c.x, c.z, '#7d745e', 'stone'); paveCell(c.x, c.z, W - 0.05, W - 0.05, 0.008, '#b6ab8d', 0.95); }
-    // 石道上的苔痕与落叶：木地板压不住「庭园」的味道
-    for (let i = 0; i < uniq.length; i++) {
-      const c = uniq[i];
-      if (i % 2 === 0) mossPatch(c.x + (i % 3 ? 0.86 : -0.86), 0, c.z + (i % 5 ? -0.74 : 0.66), 1.7, 1.2);
-      leafLitter(c.x + ((i * 37) % 7 - 3) * 0.46, 0, c.z + ((i * 53) % 7 - 3) * 0.46, 5, 1.4, i % 4 ? '#b6402a' : '#d9772f');
-    }
-    const dead = [[16 + W * 2, 24], [-8 - W * 2, 0]];
-    treasureChest(dead[0][0], 0, dead[0][1], 1.5, 0.5);
-    treasureChest(dead[1][0], 0, dead[1][1], 1.5, -0.6);
-    // 绿篱：沿回廊两侧每 2.6 米一段，围出「走廊」
-    const key = new Set(uniq.map(c => Math.round(c.x) + '_' + Math.round(c.z)));
-    const NSEG = Math.max(1, Math.round(W / 2.7));
-    for (const c of uniq) {
-      for (const [ox, oz] of [[0, -W / 2], [0, W / 2], [-W / 2, 0], [W / 2, 0]]) {
-        if (ox && key.has(Math.round(c.x + Math.sign(ox) * W) + '_' + Math.round(c.z))) continue;
-        if (oz && key.has(Math.round(c.x) + '_' + Math.round(c.z + Math.sign(oz) * W))) continue;
-        for (let s = 0; s < NSEG; s++) {
-          const off = s * (W / NSEG) - W / 2 + (W / NSEG) / 2;
-          const px = ox ? c.x + ox : c.x + off;
-          const pz = oz ? c.z + oz : c.z + off;
-          hedgeSeg(px, pz, ox ? Math.PI / 2 : 0, W / NSEG + 0.12, Math.round(px * 7 + pz * 13 + s));
+      for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const dx = d[0], dz = d[1];
+        const ni = c.gi + dx, nj = c.gj + dz;
+        const outside = ni < 0 || ni >= GN || nj < 0 || nj >= GN;
+        if (outside) {
+          if (c.gi === 5 && c.gj === GN - 1 && dz === 1) continue;
+        } else if (open(c.gi, c.gj, ni, nj)) continue;
+        const NSEG = 3, segL = CELL / NSEG + 0.12;
+        for (let s2 = 0; s2 < NSEG; s2++) {
+          const off = (s2 + 0.5) * (CELL / NSEG) - CELL / 2;
+          const px = c.x + dx * CELL / 2 + (dz ? off : 0);
+          const pz = c.z + dz * CELL / 2 + (dx ? off : 0);
+          hedgeSeg(px, pz, dx ? Math.PI / 2 : 0, segL, Math.round(px * 7 + pz * 13 + s2));
         }
       }
     }
-    // 起点与中心祭坛
-    finishStrip(W, 72, 0);
-    plat(8, 8, 0.7, 0, -72, '#d8b58c', 'brick');
-    block('flag', 0, 0.7, -74.2, 3.0);
-    treasureChest(0, 0.7, -70.2, 1.8, 0);
-    gate(-75, 15, 0.7, '#dfc3a0');
-    // 桥墩：把悬空回廊撑住（原来挂在下面的黑石块看着像穿帮）
-    for (const n of nodes) stonePier(n[0], n[1], -0.24, -6.6);
-    for (const c of dead) stonePier(c[0], c[1], -0.24, -6.6);
-    // 拐角石灯：庭园的味道
-    for (const n of [nodes[1], nodes[3], nodes[5], nodes[7], nodes[9]]) {
-      stonePagoda(n[0] + 3.2, n[1] + 1.3, 0, 0.56, true);
-      stonePagoda(n[0] - 3.2, n[1] - 1.1, 0, 0.5, true);
+    // 中心祭坛
+    plat(CELL * 2.4, CELL * 2.4, 0.62, 0, 0, '#d8b58c', 'brick');
+    ringFx(4.6, 0xffd25a, 0.72, 0.85);
+    ringFx(3.1, 0xfff0c0, 0.735, 0.5);
+    block('flag', 0, 0.72, -6.4, 3.2);
+    treasureChest(0, 0.72, 4.6, 1.9, 0);
+    for (const q of [[-6.6, -6.6], [6.6, -6.6], [-6.6, 6.6], [6.6, 6.6]]) stonePagoda(q[0], q[1], 0.62, 0.58, true);
+    // 入口：起跑线 + 两侧门柱
+    finishStrip(CELL, gz(GN - 1) + 3.2, 0, true);
+    for (const s3 of [-1, 1]) {
+      meshTex(1.1, 3.4, 1.1, 'stone', s3 * (CELL / 2 - 0.2), 1.7, gz(GN - 1) + 4.2, { tint: '#9a8d76' });
+      block('lantern', s3 * (CELL / 2 - 0.2), 3.5, gz(GN - 1) + 4.2, 1.4);
     }
-    // 落叶铺在死路口，暗示「这儿有东西」
-    for (const c of dead) { leafLitter(c[0], 0, c[1], 16, 1.7, '#a8341f'); tuft(c[0] + 1.2, 0, c[1] - 1.1, '#7fae5a', 1.1); }
+    // 桥墩：外圈每隔两格撑一根，悬空感更实
+    for (let i = 0; i < GN; i += 2) {
+      stonePier(gx(i), gz(0), -0.24, -6.6);
+      stonePier(gx(i), gz(GN - 1), -0.24, -6.6);
+      stonePier(gx(0), gz(i), -0.24, -6.6);
+      stonePier(gx(GN - 1), gz(i), -0.24, -6.6);
+    }
     return {
-      spawns: all.map((e, i) => [(((i % 4) - 1.5) * 1.9), 0.2, 71 - Math.floor(i / 4) * 3.6]),
-      st: { nodes, uniq, W, camNoClip: true, route: uniq.concat([{ x: 0, z: -72, w: 8, d: 8 }]) },
+      spawns: all.map((e, i) => [((i % 3) - 1) * 2.2, 0.2, gz(GN - 1) + 1.1 - Math.floor(i / 3) * 2.2]),
+      st: { cells, GN, CELL, open, camNoClip: true },
       update(dt) {
+        const HALFC = CELL / 2 - 0.62;
         for (const e of all) {
           if (!e.alive) continue;
           if (e.pos.y < -7) {
-            // 掉下去：回到最近的走廊格
-            let best = uniq[0], bd = 1e9;
-            for (const c of uniq) {
-              const dd = Math.hypot(c.x - e.pos.x, c.z - e.pos.z);
-              if (dd < bd) { bd = dd; best = c; }
-            }
+            let best = cells[0], bd = 1e9;
+            for (const c of cells) { const dd = Math.hypot(c.x - e.pos.x, c.z - e.pos.z); if (dd < bd) { bd = dd; best = c; } }
             botWarp(e, best.x, best.z, 0);
             if (e === player) { banner('掉 下 回 廊', '回最近的格子', 900); SFX.caught(); }
+            continue;
           }
-          if (e.pos.z < -72 && Math.abs(e.pos.x) < 6.6) return e;
+          const gi = Math.round(e.pos.x / CELL + HH), gj = Math.round(e.pos.z / CELL + HH);
+          if (gi < 0 || gi >= GN || gj < 0 || gj >= GN) continue;
+          const bx = gx(gi), bz = gz(gj);
+          const lx = e.pos.x - bx, lz = e.pos.z - bz;
+          // 树篱是硬墙：跳到多高都过不去（原来一跳就飞出走廊）
+          if (!open(gi, gj, gi + 1, gj) && lx > HALFC) { e.pos.x = bx + HALFC; if (e.vel.x > 0) e.vel.x *= -0.12; }
+          if (!open(gi, gj, gi - 1, gj) && lx < -HALFC) { e.pos.x = bx - HALFC; if (e.vel.x < 0) e.vel.x *= -0.12; }
+          if (!open(gi, gj, gi, gj + 1) && lz > HALFC) { e.pos.z = bz + HALFC; if (e.vel.z > 0) e.vel.z *= -0.12; }
+          if (!open(gi, gj, gi, gj - 1) && lz < -HALFC) { e.pos.z = bz - HALFC; if (e.vel.z < 0) e.vel.z *= -0.12; }
+          if (Math.hypot(e.pos.x, e.pos.z) < 4.5) return e;
         }
         return null;
       }
     };
   },
   botThink(bot, dt, st) {
-    if (bot.stun > 0) { bot.stun -= dt; return; }
-    // 按 8 米一格的「走廊格」走，拐角不会被切成斜线掉下去
-    hopTo(bot, dt, st.route, { jump: false, mul: 0.98, reach: 2.3, key: 'mi' });
+    const CELL = st.CELL, GN = st.GN, HH = (GN - 1) / 2;
+    bot._mt = (bot._mt || 0) - dt;
+    if (!bot._mpath || bot._mt <= 0) {
+      bot._mt = 0.5;
+      const gi = Math.max(0, Math.min(GN - 1, Math.round(bot.pos.x / CELL + HH)));
+      const gj = Math.max(0, Math.min(GN - 1, Math.round(bot.pos.z / CELL + HH)));
+      const startK = gi + '_' + gj, goalK = '5_5';
+      const prev = new Map(); prev.set(startK, null);
+      const q = [startK];
+      while (q.length) {
+        const cur = q.shift();
+        if (cur === goalK) break;
+        const ij = cur.split('_'), i = +ij[0], j = +ij[1];
+        for (const d of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const a = i + d[0], b = j + d[1];
+          if (a < 0 || a >= GN || b < 0 || b >= GN) continue;
+          if (!st.open(i, j, a, b)) continue;
+          const nk = a + '_' + b;
+          if (prev.has(nk)) continue;
+          prev.set(nk, cur); q.push(nk);
+        }
+      }
+      const path = [];
+      let cur = goalK;
+      if (prev.has(goalK)) {
+        while (cur) { const ij = cur.split('_'); path.push({ x: (+ij[0] - HH) * CELL, z: (+ij[1] - HH) * CELL }); cur = prev.get(cur); }
+        path.reverse();
+      }
+      bot._mpath = path.length > 1 ? path.slice(1) : [{ x: 0, z: 0 }];
+    }
+    const tgt = bot._mpath[0];
+    if (tgt && Math.hypot(tgt.x - bot.pos.x, tgt.z - bot.pos.z) < 2.6 && bot._mpath.length > 1) bot._mpath.shift();
+    if (tgt) nav(bot, tgt.x, tgt.z, dt, 0.97);
   }
 });
 
@@ -15393,7 +15500,7 @@ MINIGAMES.push({
       block('flag', -6.9, 0, a - 0.6, 1.8);
       block('flag', 6.9, 0, a - 0.6, 1.8);
     }
-    finishStrip(12.6, 65, 0);
+    finishStrip(12.6, 65, 0, true);
     finishStrip(12.6, -66, 0);
     gate(-68, 19, 0, '#cfd8e6');
     // 断桥两侧的空岛：几块礁石 + 灯塔剪影，强调「下面是海」
@@ -15440,7 +15547,7 @@ MINIGAMES.push({
   desc: '绕着塔楼盘旋而上，先站上塔顶旗台的人赢',
   tip: '台阶会自动迈上去，顺着同一侧绕圈',
   time: 62,
-  cam: { dist: 17, pitch: 0.38 },
+  cam: { dist: 25, pitch: 0.52 },
   lockYaw: true,
   prog: e => e.pos.y,
   build() {
@@ -15452,18 +15559,22 @@ MINIGAMES.push({
     ];
     let prev = 0;
     for (const t of tiers) {
-      meshTex(t.w, t.h - prev, t.w, 'brick', 0, (t.h + prev) / 2, 0, { tint: '#7d668f' });
+      { const tm = new THREE.Mesh(new THREE.BoxGeometry(t.w, t.h - prev, t.w),
+        new THREE.MeshLambertMaterial({ color: 0xdcc79c, emissive: 0x6a5433 }));
+      tm.position.set(0, (t.h + prev) / 2, 0); tm.castShadow = true; tm.receiveShadow = true; world.add(tm); }
+      mesh(t.w + 0.3, 0.5, t.w + 0.3, '#6b5334', 0, t.h - 0.2, 0);
       prev = t.h;
     }
     // 盘旋台阶：24 级，每级抬 1.05 米，绕塔一圈半
     const steps = [];
     const N = 24, R = 9.6, y0 = 0.7;
     for (let i = 0; i < N; i++) {
-      const a = i / N * Math.PI * 3 - Math.PI / 2;
+      const a = i / N * Math.PI * 3 + Math.PI / 2;
       const x = Math.cos(a) * R, z = Math.sin(a) * R;
       const y = y0 + i * 1.0;
       const w = 5.4;
-      meshTex(w, 0.7, 5.0, 'brick', x, y - 0.35, z, { tint: '#cbb6dd' });
+      meshTex(w, 0.7, 5.0, 'brick', x, y - 0.35, z, { tint: '#efe0c4' });
+      mesh(w + 0.2, 0.14, 5.2, '#8c6d42', x, y + 0.02, z);
       floors.push({ x0: x - w / 2, x1: x + w / 2, z0: z - 2.5, z1: z + 2.5, top: y });
       steps.push({ x, z, y, w, d: 5.0 });
       if (i % 4 === 0) block('lantern', x, y, z + 1.2, 1.3);
@@ -15481,6 +15592,12 @@ MINIGAMES.push({
     block('flag', 0, 25, -2.4, 3.6);
     block('cup', 0, 25, 2.2, 2.0);
     ringFx(4.2, 0xffd21e, 25.08, 0.8);
+    ringFx(2.2, 0xfff3b8, 25.1, 0.9);
+    {
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.86, 0.86, 26, 14, 1, true),
+        new THREE.MeshBasicMaterial({ color: 0xffe9a8, transparent: true, opacity: 0.15, depthWrite: false, side: THREE.DoubleSide }));
+      beam.position.set(0, 38, 0); world.add(beam);
+    }
     // 四角塔与围墙，把攀登塔围成一个竞技场
     for (const [sx, sz] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
       kpiece('towerBase', sx * 17.4, 0, sz * 17.4, 2.4);
@@ -15490,8 +15607,7 @@ MINIGAMES.push({
     }
     return {
       spawns: all.map((e, i) => {
-        const a = i / all.length * Math.PI * 2 + 0.2;
-        return [Math.cos(a) * 14.2, 0.2, Math.sin(a) * 14.2];
+        return [(i - (all.length - 1) / 2) * 4.4, 0.2, 14.2];
       }),
       st: { steps: steps.concat([{ x: 0, z: 0, y: 25, w: 11, d: 11 }]) },
       update(dt) {
@@ -15618,7 +15734,7 @@ MINIGAMES.push({
 MINIGAMES.push({
   id: 'saw', name: '旋转锯片', cat: '生存',
   desc: '三道锯片绕着场地中心转，被扫到就出局，跳到锯片上方能躲过',
-  tip: '锯片贴地转，看到它过来就起跳',
+  tip: '开局锯片停 1 秒，之后贴地转，看到它过来就起跳',
   time: 56,
   cam: { dist: 26, pitch: 0.82 },
   build() {
@@ -15662,9 +15778,9 @@ MINIGAMES.push({
         t2.position.z = -0.62; t2.rotation.x = -Math.PI / 2;
         grp.add(t2);
       }
-      grp.rotation.y = i * 2.1;
+      grp.rotation.y = i * Math.PI / 2;
       world.add(grp);
-      arms.push({ grp, a: i * 2.1, sp: [0.38, -0.3, 0.52, -0.44][i], len: 23.2 });
+      arms.push({ grp, a: i * Math.PI / 2, sp: [0.38, -0.3, 0.52, -0.44][i], len: 23.2 });
     }
     // 圆形石沿：把方场地收成一个圆擂台，锯片的杀伤半径正好压到石沿内壁
     ringFx(23.02, 0x1f262c, 0.045, 0.45);
@@ -15682,8 +15798,8 @@ MINIGAMES.push({
     return {
       spawns: all.map((e, i) => {
         // 站在两道锯片之间，开局不会被直接扫到
-        const a = i / all.length * Math.PI * 2 + 1.05;
-        return [Math.cos(a) * 16, 0.2, Math.sin(a) * 16];
+        const a = Math.PI / 4 + (i % 4) * Math.PI / 2;
+        return [Math.cos(a) * (i < 4 ? 15.6 : 9.4), 0.2, Math.sin(a) * (i < 4 ? 15.6 : 9.4)];
       }),
       st: { arms, grace: 3.6 },
       update(dt) {
@@ -15693,14 +15809,20 @@ MINIGAMES.push({
         for (const e of all) {
           if (!e.alive) continue;
           const rr = Math.hypot(e.pos.x, e.pos.z);
+          if (rr < 2.78) {
+            const k0 = 2.78 / (rr || 0.0001);
+            e.pos.x *= k0; e.pos.z *= k0;
+            e.vel.x *= 0.15; e.vel.z *= 0.15;
+          }
           if (rr > 22.9) {
             const kk = 22.9 / rr;
             e.pos.x *= kk; e.pos.z *= kk;
             e.vel.x *= 0.3; e.vel.z *= 0.3;
           }
         }
+        const frozen = st.grace > 2.4;
         for (const a of st.arms) {
-          a.a += a.sp * dt;
+          if (!frozen) a.a += a.sp * dt;
           a.grp.rotation.y = a.a;
           if (st.grace > 0) continue;
           // 锯片扫过的线：过中心、方向 (cos, sin)
@@ -15711,7 +15833,7 @@ MINIGAMES.push({
             const r = Math.hypot(rx, rz);
             if (r < 2.4 || r > a.len) continue;
             const perp = Math.abs(rx * sn - rz * cs);
-            if (perp < 0.9 && e.pos.y < 1.5) {
+            if (perp < 1.06 && e.pos.y < 1.35) {
               e.alive = false; e.mesh.visible = false;
               bannerDead(e, '被 锯 片 扫 中', '看到锯片贴地过来就起跳');
             }
@@ -16635,11 +16757,30 @@ MINIGAMES.push({
 });
 
 /* ---------- ㉘ 宝石矿洞 ---------- */
+function gemProp(x, y, z, ry) {
+  const g = new THREE.Group();
+  g.position.set(x, y, z);
+  const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.66, 0),
+    new THREE.MeshBasicMaterial({ color: 0xa6f3ff }));
+  core.scale.y = 1.45; core.castShadow = true;
+  g.add(core);
+  const halo = new THREE.Mesh(new THREE.OctahedronGeometry(0.96, 0),
+    new THREE.MeshBasicMaterial({ color: 0x45ccff, transparent: true, opacity: 0.26, depthWrite: false }));
+  halo.scale.y = 1.32;
+  g.add(halo);
+  const disc = new THREE.Mesh(new THREE.CircleGeometry(1.3, 26),
+    new THREE.MeshBasicMaterial({ color: 0x2fa8ff, transparent: true, opacity: 0.32, depthWrite: false }));
+  disc.rotation.x = -Math.PI / 2; disc.position.y = -1.32;
+  g.add(disc);
+  g.rotation.y = ry || 0;
+  world.add(g);
+  return g;
+}
 MINIGAMES.push({
-  id: 'gem', name: '宝石矿洞', cat: '收集',
-  unit: '枚',
-  desc: '洞里散着蓝宝石，先捡满 14 枚的人赢，头顶会掉碎石',
-  tip: '捡满 14 枚直接获胜，碎石圈亮了就躲开',
+  id: 'gem', name: '宝石矿洞', cat: '收集', goal: '先捡满 14 颗钻石就赢',
+  unit: '颗',
+  desc: '洞里散着蓝钻石，先捡满 14 颗的人赢，头顶会掉碎石',
+  tip: '捡满 14 颗钻石直接获胜，碎石圈亮了就躲开',
   time: 60,
   cam: { dist: 27, pitch: 0.8 },
   build() {
@@ -16657,7 +16798,7 @@ MINIGAMES.push({
     for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + 0.4; spots.push([Math.cos(a) * 7, Math.sin(a) * 7]); }
     for (let i = 0; i < 4; i++) spots.push([(i - 1.5) * 3.4, 18.5]);
     const gems = spots.map((p, i) => {
-      const g = block('coin', p[0], 1.4, p[1], 2.8, i * 0.5);
+      const g = gemProp(p[0], 1.4, p[1], i * 0.5);
       return { x: p[0], z: p[1], g, on: true, t: 0, sp: i * 0.7 };
     });
     return {
@@ -16732,7 +16873,7 @@ MINIGAMES.push({
 
 /* ---------- ㉙ 南瓜丰收 ---------- */
 MINIGAMES.push({
-  id: 'harvest', name: '南瓜丰收', cat: '收集',
+  id: 'harvest', name: '南瓜丰收', cat: '收集', goal: '抱满 12 个南瓜就赢',
   unit: '个',
   desc: '田里全长着南瓜，抱满 12 个的人赢，跑得慢可抢不到',
   tip: '南瓜会重新长出来，先去中间抢',
@@ -16823,7 +16964,7 @@ MINIGAMES.push({
 
 /* ---------- ㉚ 抢气球 ---------- */
 MINIGAMES.push({
-  id: 'balloon', name: '抢气球', cat: '收集',
+  id: 'balloon', name: '抢气球', cat: '收集', goal: '顶破 10 个气球就赢',
   unit: '个',
   desc: '气球飘在半空，跳起来顶破，先顶破 10 个的人赢',
   tip: '高的气球要起跳才够得到',
@@ -16913,7 +17054,7 @@ MINIGAMES.push({
 
 /* ---------- ㉛ 抢旗子 ---------- */
 MINIGAMES.push({
-  id: 'flag', name: '抢旗子', cat: '收集',
+  id: 'flag', name: '抢旗子', cat: '收集', goal: '先抢到 8 面旗子就赢',
   unit: '面',
   desc: '六面旗子插在场上，碰到就染成自己的颜色，先抢到 8 面的人赢',
   tip: '旗子 5 秒后变中立，别守着一面',
@@ -16985,7 +17126,7 @@ MINIGAMES.push({
 
 /* ---------- ㉜ 开宝箱 ---------- */
 MINIGAMES.push({
-  id: 'chest', name: '开宝箱', cat: '收集',
+  id: 'chest', name: '开宝箱', cat: '收集', goal: '先开到 12 分就赢',
   unit: '分',
   desc: '场上同时摆着六个宝箱，有金币也有炸弹，先开到 12 分的人赢',
   tip: '宝箱里可能是炸弹，开完立刻走开',
@@ -17096,7 +17237,7 @@ MINIGAMES.push({
 
 /* ---------- ㉝ 摘星星 ---------- */
 MINIGAMES.push({
-  id: 'star', name: '摘星星', cat: '收集',
+  id: 'star', name: '摘星星', cat: '收集', goal: '先摘到 10 颗星星就赢',
   unit: '颗',
   desc: '星星有的浮在空中、有的摆在柱顶，先摘到 10 颗的人赢',
   tip: '柱子可以先跳上矮台，再借力上高台',
@@ -17960,7 +18101,9 @@ MINIGAMES.push({
       for (const x of [-6, 6]) {
         mesh(0.4, 4.4, 0.4, '#f4f7fb', x, 2.2, z);
       }
-      mesh(12.4, 0.4, 0.4, '#f4f7fb', 0, 4.4, z);
+      mesh(12.4, 0.46, 0.46, '#ffd21e', 0, 4.4, z);
+      ringFx(6.6, 0x8ef07a, 0.07, 0.85).position.set(0, 0.07, z);
+      ringFx(3.2, 0xfff0a8, 0.075, 0.45).position.set(0, 0.075, z);
       const net = new THREE.Mesh(new THREE.PlaneGeometry(12, 4.4),
         new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.16, side: THREE.DoubleSide }));
       net.position.set(0, 2.2, z + s * 1.2);
@@ -19767,8 +19910,8 @@ const BGM = {
 /* ---------- 9.10 关卡氛围变体 ---------- */
 const VARIANT = [
   { k: 'day', name: '白昼', sky: 0xbfe3ff, amb: 0.72, hemi: [0xffffff, 0x7f8fa8], fog: null },
-  { k: 'dusk', name: '黄昏', sky: 0xffc79a, amb: 0.52, hemi: [0xffd0a8, 0x6b5578], fog: null },
-  { k: 'night', name: '夜场', sky: 0x1b2444, amb: 0.4, hemi: [0x9fb6ff, 0x2a3350], fog: null }
+  { k: 'dusk', name: '黄昏', sky: 0xffc79a, amb: 0.72, hemi: [0xffd8b4, 0x8d7a9c], fog: null },
+  { k: 'night', name: '夜场', sky: 0x2f3d6e, amb: 0.82, hemi: [0xc8d8ff, 0x6c7ba6], fog: null }
 ];
 let curVariant = VARIANT[0];
 function applyVariant(force) {
@@ -19782,7 +19925,7 @@ function applyVariant(force) {
   try {
     if (typeof MOODS !== 'undefined' && typeof MOOD !== 'undefined') {
       const zn = MOOD === MOODS.demon ? '妖域' : MOOD === MOODS.fire ? '火山' : MOOD === MOODS.snow ? '雪山' : MOOD === MOODS.maple ? '枫谷' : '';
-      if (zn) { curVariant = { k: v.k, name: zn, sky: v.sky, amb: v.amb, hemi: v.hemi, fog: v.fog }; return curVariant; }
+      if (zn) { curVariant = { k: v.k, name: zn, sky: v.sky, amb: Math.max(v.amb, 0.82), hemi: v.hemi, fog: v.fog }; return curVariant; }
     }
   } catch (e) { }
 
@@ -21314,7 +21457,7 @@ function goalOf(g) {
   const c = g.cat;
   if (c === '竞速') return '冲过终点门才算赢';
   if (c === '生存') return '活到最后一个人';
-  if (c === '收集') return '先攒够 ' + (g.unit || '目标数量') + ' 就赢';
+  if (c === '收集') return '先攒满目标数量就赢';
   if (c === '对抗') return '先拿到目标分就赢';
   if (c === '团队') return '把对方旗子抢回来最多的人赢';
   if (c === '运气') return '活着走到对岸就赢';
@@ -21794,34 +21937,42 @@ function buildPodium(rows) {
 
   const steps = [
     { x: 0, h: 2.5, tint: '#ffd447', tag: '第 1 名' },
-    { x: -6.2, h: 1.6, tint: '#c9d3e2', tag: '第 2 名' },
-    { x: 6.2, h: 1.0, tint: '#c98b5a', tag: '第 3 名' }
+    { x: -7.0, h: 1.6, tint: '#c9d3e2', tag: '第 2 名' },
+    { x: 7.0, h: 1.0, tint: '#c98b5a', tag: '第 3 名' }
   ];
   const top = rows.slice(0, 3);
   top.forEach((e, i) => {
     const s = steps[i];
     // 底座放宽一档 + 顶沿收边，三层台才像砌出来的，不再是一块光板
-    meshTex(6.6, 0.55, 6.6, 'brick', s.x, 0.275, 0, { tint: '#a99d87' });
-    meshTex(6.1, 0.34, 6.1, 'brick', s.x, 0.7, 0, { tint: s.tint });
-    meshTex(5.6, Math.max(0.6, s.h - 0.87), 5.6, 'brick', s.x, 0.87 + Math.max(0.6, s.h - 0.87) / 2, 0, { tint: s.tint });
-    meshTex(5.9, 0.24, 5.9, 'wood', s.x, s.h + 0.05, 0, { tint: s.tint });
-    meshTex(5.9, 0.14, 5.9, 'wood', s.x, 0.87, 0, { tint: i === 0 ? '#e8b93c' : (i === 1 ? '#c3ccd9' : '#c98b5a') });
+    // 圆台：三级收分 + 顶面地毯色 + 台沿金环，比原来的方板有台座感
+    cyl(3.38, 3.62, 0.5, '#9d947f', s.x, 0.25, 0, { seg: 40 });
+    cyl(3.42, 3.46, 0.14, '#6f6757', s.x, 0.53, 0, { seg: 40 });
+    cyl(3.1, 3.34, 0.36, s.tint, s.x, 0.68, 0, { seg: 40 });
+    ringFx(3.30, i === 0 ? 0xffd21e : 0xe8e2d2, 0.62, 0.62);
+    const hh2 = Math.max(0.7, s.h - 0.86);
+    cyl(2.96, 3.1, hh2, s.tint, s.x, 0.86 + hh2 / 2, 0, { seg: 40 });
+    cyl(3.14, 3.14, 0.18, '#f3e9d2', s.x, s.h + 0.02, 0, { seg: 40 });
+    ringFx(3.1, i === 0 ? 0xffd21e : (i === 1 ? 0xd5dde8 : 0xd79a68), s.h + 0.13, 0.9);
+    cyl(1.0, 1.0, 0.028, i === 0 ? '#b8322c' : '#8a3a32', s.x, s.h + 0.125, 0, { seg: 30 });
     // 名牌贴到台阶正面，别让字飘在半空
     const plate = new THREE.Mesh(
-      new THREE.PlaneGeometry(5.4, 1.7),
+      new THREE.PlaneGeometry(4.4, 1.5),
       new THREE.MeshBasicMaterial({ map: textTex(s.tag, e.name, '#1b2030', i === 0 ? '#ffd21e' : '#eaf1ff'), transparent: true })
     );
-    plate.position.set(s.x, Math.max(1.15, s.h * 0.6), 2.84);
+    plate.position.set(s.x, Math.max(1.58, s.h * 0.74), 3.80);
     world.add(plate);
     e.alive = true; e.mesh.visible = true;
     if (!e.tag) { e.tag = makeNumTag(i); e.mesh.add(e.tag); }
     e.setPos(s.x, s.h, 0);
-    e.yaw = e === player ? Math.PI : 0;
+    e.yaw = 0; // 正面朝 +z，正对观众席/镜头
     e.vel.set(0, 0, 0);
   });
   for (const e of all) {
     if (top.indexOf(e) < 0) { e.alive = false; e.mesh.visible = false; }
   }
+  // 台前红毯 + 两道金线，把视线引向台阶
+  carpet(0, 0.02, 7.4, 6.6, 9.2, '#7c2426');
+  for (const gx2 of [-3.4, 3.4]) mesh(0.16, 0.03, 9.2, '#d9b45c', gx2, 0.025, 7.4, { cast: false });
   // 两侧火盆，给领奖台一点光
   for (const x of [-11.4, 11.4]) {
     kpiece('towerBase', x, 0, -3.4, 2.2);
@@ -21873,7 +22024,8 @@ function buildPodium(rows) {
   for (let i = 0; i < 4; i++) {
     meshTex(9.4 - i * 0.9, 0.45 * (i + 1), 1.05, 'brick', 0, 0.225 * (i + 1), 6.3 - i * 1.05, { tint: '#d7cdb9' });
   }
-  meshTex(4.5, 0.07, 4.5, 'brick', 0, 2.70, 0, { tint: '#b3382f', cast: false });
+  cyl(2.92, 2.92, 0.07, '#9c3129', 0, 2.56, 0, { seg: 40 });
+  cyl(2.62, 2.62, 0.045, '#c0453a', 0, 2.60, 0, { seg: 40 });
 
   // 彩带
   const conf = [];
@@ -21892,15 +22044,19 @@ function buildPodium(rows) {
   G.podTop = top;
 }
 function updatePodium(dt) {
-  camYaw += dt * 0.32;
-  camPitch = 0.30;
-  camDist = 19;
+  camYaw += dt * 0.17;
+  camPitch = 0.37;
+  camDist = 26;
   // 领奖的人站台上轻轻起伏，别跟雕像一样杵着
   const pt = G.podTop || [];
   const now = performance.now();
   for (let i = 0; i < pt.length; i++) {
     const e = pt[i];
-    if (e && e.mesh) e.mesh.position.y = e.pos.y + 0.04 + Math.abs(Math.sin(now / 540 + i * 1.3)) * 0.07;
+    if (e && e.mesh) {
+      e.mesh.position.y = e.pos.y + 0.04 + Math.abs(Math.sin(now / 540 + i * 1.3)) * 0.07;
+      e.mesh.rotation.y = 0; // 模型正面朝 +z，正好面向镜头与观众席
+      e.mesh.rotation.z = Math.sin(now / 900 + i) * 0.02;
+    }
   }
   const conf = G.conf || [];
   for (const c of conf) {
@@ -22195,6 +22351,7 @@ function updatePlayer(dt) {
     player.step(dt);
     return;
   }
+  clampHub(player);
   // 被撞/被炸的短暂僵直：硬直期间不能加速，只保留惯性
   if (player.stun > 0) {
     player.stun -= dt;
@@ -22299,12 +22456,30 @@ function hubBot(b, dt) {
   }
 }
 
+function clampHub(e) {
+  if (!e || !e.alive) return;
+  if (!(G.phase === 'hub' && G.zone === 'prep')) return;
+  // 准备间 = 26×26 主厅 + 前厅；三面墙 + 前厅侧墙兜住，跳跃高度不参与判定
+  const xMin = -12.4, xMax = 12.4, zMin = -12.2, zMax = 21.4;
+  if (e.pos.x < xMin) { e.pos.x = xMin; if (e.vel.x < 0) e.vel.x = 0; }
+  if (e.pos.x > xMax) { e.pos.x = xMax; if (e.vel.x > 0) e.vel.x = 0; }
+  if (e.pos.z < zMin) { e.pos.z = zMin; if (e.vel.z < 0) e.vel.z = 0; }
+  if (e.pos.z > zMax) { e.pos.z = zMax; if (e.vel.z > 0) e.vel.z = 0; }
+}
 function updateBots(dt) {
   if (G.phase === 'play') G.playSec = (G.playSec || 0) + dt;
   for (const b of bots) {
     if (!b.alive) continue;
+    clampHub(b);
     const st = G.data && G.data.st;
-    if (G.phase === 'play' && st && G.game.botThink) {
+    // 硬直对所有人一视同仁：机器人被砸到、被炸到也一样停住，不再只有玩家吃亏
+    if (G.phase === 'play' && b.stun > 0) {
+      b.stun -= dt;
+      b.vel.x *= Math.pow(0.12, dt);
+      b.vel.z *= Math.pow(0.12, dt);
+      if (b.mesh) b.mesh.rotation.z = Math.sin(performance.now() / 65) * 0.16;
+    } else if (G.phase === 'play' && st && G.game.botThink) {
+      if (b.mesh && b.mesh.rotation.z) b.mesh.rotation.z *= 0.82;
       G.game.botThink(b, dt, st);
     } else if (started && G.phase === 'hub') {
       hubBot(b, dt);
@@ -23744,7 +23919,7 @@ window.__EPIC = {
 
   /* ---------------- ⑤ 池塘钓鱼 ---------------- */
   MINIGAMES.push({
-    id: 'fish', name: '池塘钓鱼', cat: '收集', unit: '条',
+    id: 'fish', name: '池塘钓鱼', cat: '收集', goal: '先钓到 8 条鱼就赢', unit: '条',
     desc: '四口池塘，站到钓位按 F 抛竿，浮标一沉就再按 F 收杆，先钓到 8 条的人赢',
     tip: '抛竿后盯着浮标 · 一沉到底立刻收，收早了会空竿',
     time: 82,
@@ -23924,14 +24099,16 @@ window.__EPIC = {
         const sul = new T.Mesh(new T.RingGeometry(2.46, 3.7, 28), new T.MeshBasicMaterial({ color: 0xd8c48a, transparent: true, opacity: 0.2, depthWrite: false }));
         sul.rotation.x = -Math.PI / 2; sul.position.set(x, Y + 0.035, z); world.add(sul);
         // 池底压深，上浮一层浅青，才有"水"的深度
-        const deep = new T.Mesh(new T.CircleGeometry(2.56, 28), new T.MeshLambertMaterial({ color: 0x123f4e }));
+        const deep = new T.Mesh(new T.CircleGeometry(2.56, 28), new T.MeshLambertMaterial({ color: 0x07222e }));
         deep.rotation.x = -Math.PI / 2; deep.position.set(x, Y + 0.02, z); world.add(deep);
-        const pool = new T.Mesh(new T.CircleGeometry(2.4, 28), new T.MeshLambertMaterial({ color: 0x7fdff0, transparent: true, opacity: 0.5 }));
+        const pool = new T.Mesh(new T.CircleGeometry(2.4, 28), new T.MeshLambertMaterial({ color: 0x27bdd6, transparent: true, opacity: 0.66 }));
         pool.rotation.x = -Math.PI / 2; pool.position.set(x, Y + 0.06, z); world.add(pool);
         // 常年蒸腾的水汽
         const steam = new T.Mesh(new T.CylinderGeometry(2.05, 0.95, 6.2, 14, 1, true),
           new T.MeshBasicMaterial({ color: 0xf4fcff, transparent: true, opacity: 0.13, depthWrite: false, side: T.DoubleSide }));
         steam.position.set(x, Y + 3.1, z); world.add(steam);
+        ringFx(2.64, 0x9be8ff, Y + 0.045, 0.45).position.set(x, Y + 0.045, z);
+        ringFx(2.2, 0x7fd0e6, Y + 0.05, 0.22).position.set(x, Y + 0.05, z);
         const ring = ringFx(2.5, 0xff6a3c, Y + 0.1, 0);
         ring.position.set(x, Y + 0.1, z);
         const jet = new T.Mesh(new T.CylinderGeometry(1.55, 1.9, 1, 12, 1, true),
@@ -24396,6 +24573,121 @@ window.__EPIC = {
   #list .row .mk b{font-size:9.5px}
   #list .row .mk i{font-size:7px}
 }
+
+/* p287 —— 淘汰条 / 横幅在窄屏被挤成两行：压到最后 + !important */
+#dead div{white-space:nowrap!important;font-size:clamp(19px,5.6vw,40px)!important;letter-spacing:.04em!important;line-height:1.15!important}
+#banner .big{white-space:nowrap!important;font-size:clamp(19px,6.2vw,54px)!important;letter-spacing:0!important}
+
+/* p289 —— 淘汰条改横批：宽扁一条、单行居中 */
+#dead > div{
+  width:min(86vw,460px)!important;box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:6px 12px 8px!important;
+  letter-spacing:.06em!important;
+  white-space:nowrap!important;
+  font-size:clamp(20px,6vw,34px)!important;
+  line-height:1.2!important;
+  transform:rotate(0deg)!important;
+  border-radius:10px!important;
+  border:3px solid #ffd23f!important;
+  outline:2px solid rgba(74,42,18,.5)!important;
+  outline-offset:3px!important;
+  box-shadow:0 5px 0 rgba(74,20,6,.55),0 12px 26px rgba(0,0,0,.45)!important;
+}
+@media (max-width:380px){
+  #dead > div{font-size:clamp(18px,5.6vw,26px)!important;padding:5px 10px 7px!important}
+}
+
+/* p290 —— 横批：宽高随字走，字距铺满 */
+#dead > div{
+  width:auto!important;
+  min-width:min(72vw,360px)!important;
+  max-width:92vw!important;
+  padding:7px 26px 9px!important;
+  letter-spacing:.16em!important;
+  text-indent:.16em!important;
+  font-size:clamp(21px,6.4vw,34px)!important;
+  white-space:nowrap!important;
+}
+@media (max-width:380px){
+  #dead > div{min-width:78vw!important;padding:6px 16px 8px!important;letter-spacing:.12em!important;text-indent:.12em!important}
+}
+
+/* ========== p291：手机横屏布局（王者荣耀式）==========
+   只在 横屏 且 高度<=560 的机型上生效，PC 竖屏/横屏都不受影响 */
+@media (orientation:landscape) and (max-height:560px){
+  /* 顶部信息条：压成一行 */
+  #top{padding:6px 12px!important;gap:8px!important}
+  #topL{flex-direction:row!important;gap:8px!important;align-items:center!important}
+  #topC{padding:2px 10px 3px!important;border-radius:12px!important}
+  #topR{flex-direction:row!important;gap:8px!important;align-items:center!important}
+
+  /* 排行榜：右上角窄条 */
+  #list{right:10px!important;top:52px!important;width:112px!important;gap:3px!important}
+  #list .row{padding:2px 5px!important;gap:4px!important;border-radius:7px!important}
+  #list .row .nm{font-size:10px!important}
+  #list::before{font-size:9px!important;padding:2px 10px 3px!important}
+
+  /* 摇杆：左下，横屏空间够，放大一点 */
+  #jstick{left:20px!important;bottom:18px!important;width:124px!important;height:124px!important;border-width:3px!important}
+  #jstick i{width:54px!important;height:54px!important;margin:-27px 0 0 -27px!important}
+
+  /* 跳：右下大圆 */
+  #jump{right:24px!important;bottom:20px!important;width:96px!important;height:96px!important;font-size:16px!important}
+
+  /* 技能键：跳的正上方一排 */
+  #cosTouch{left:auto!important;right:24px!important;bottom:132px!important;
+    flex-direction:row!important;gap:9px!important;z-index:11}
+  #cosTouch button{width:54px!important;height:54px!important;font-size:12px!important}
+
+  /* 推：跳左边 */
+  #push,body.canpush #push,body:not(.touch).canpush #push{
+    left:auto!important;right:136px!important;bottom:24px!important;
+    width:84px!important;height:84px!important}
+
+  /* 提示条：底部正中，别压摇杆和跳 */
+  #tip{left:50%!important;bottom:8px!important;transform:translateX(-50%)!important;
+    max-width:44vw!important;font-size:10px!important;padding:4px 10px!important;white-space:normal!important}
+
+  /* 设置：塞在摇杆右侧 */
+  #gear,body.touch #gear{left:158px!important;right:auto!important;top:auto!important;
+    bottom:10px!important;transform:none!important;height:28px!important;font-size:10px!important}
+
+  /* 观战条 / 横幅上移，别被底部按键挡 */
+  #specBar{top:auto!important;bottom:calc(50% - 84px)!important}
+  #banner{top:26%!important}
+  #dead>div{min-width:min(44vw,420px)!important;max-width:78vw!important;font-size:clamp(20px,3.2vw,34px)!important}
+}
+
+/* 竖屏提示：只在触屏竖屏下出现，5 秒后自己淡出 */
+#rot{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;
+  display:none;align-items:center;gap:9px;padding:8px 16px;border-radius:999px;
+  background:rgba(10,22,42,.92);border:2px solid #ffd23f;
+  font-size:12px;font-weight:900;box-shadow:0 5px 0 rgba(6,14,30,.45);
+  transition:opacity .55s;white-space:nowrap}
+#rot b{color:#ffd23f;letter-spacing:.1em}
+#rot span{color:#a8c4e8;font-weight:700;font-size:11px}
+#rot i{width:15px;height:22px;border:2px solid #ffd23f;border-radius:4px;display:block;
+  transform:rotate(0deg);position:relative}
+#rot i::after{content:'';position:absolute;left:50%;bottom:3px;width:4px;height:4px;
+  margin-left:-2px;border-radius:50%;background:#ffd23f}
+#rot.gone{opacity:0;pointer-events:none}
+@media (orientation:portrait) and (pointer:coarse){#rot{display:flex}}
+@media (orientation:landscape){#rot{display:none!important}}
 </style>
+
+<script>
+/* p291 —— 竖屏提示条（触屏竖屏才显示，5 秒淡出） */
+(function () {
+  try {
+    if (document.getElementById('rot')) return;
+    var d = document.createElement('div');
+    d.id = 'rot';
+    d.innerHTML = '<i></i><b>横屏更好玩</b><span>手机横过来，视野宽一倍</span>';
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('gone'); }, 5200);
+  } catch (e) {}
+})();
+</script>
 </body>
 </html>
